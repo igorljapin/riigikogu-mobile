@@ -8,7 +8,11 @@ base=${3:?Pass the tested main commit}
 branch=automation/polls-data
 ref="refs/remotes/origin/$branch"
 data_file=data/polls.json
-bot_email='41898282+github-actions[bot]@users.noreply.github.com'
+app_slug=${POLLS_APP_SLUG:?Pass the slug returned by the installation token action}
+bot_login="$app_slug[bot]"
+bot_id=$(gh api "users/$bot_login" --jq '.id')
+[[ $bot_id =~ ^[0-9]+$ ]] || { echo "Unable to resolve $bot_login" >&2; exit 1; }
+bot_email="$bot_id+$bot_login@users.noreply.github.com"
 
 git fetch --no-tags origin main
 test "$(git rev-parse origin/main)" = "$base" || {
@@ -26,8 +30,8 @@ if [[ -n $remote ]]; then
   # A human commit, other changed file, or foreign PR ends the run before edits.
   if ! git log --format='%ae%n%ce' "$base..$head" | awk -v bot="$bot_email" '$0 != bot { exit 1 }' ||
      [[ $(git diff --name-only "$fork" "$head" -- . ":(exclude)$data_file") ]] ||
-     ! jq -e --arg head "$head" '
-        length == 0 or (length == 1 and .[0].author.login == "app/github-actions" and .[0].author.is_bot
+     ! jq -e --arg head "$head" --arg author "app/$app_slug" '
+        length == 0 or (length == 1 and .[0].author.login == $author and .[0].author.is_bot
         and (.[0].isCrossRepository | not) and .[0].headRefOid == $head)
         ' <<< "$pr" >/dev/null; then
     echo 'The polling branch or PR has unexpected edits or ownership. Review it manually.' >&2
@@ -54,7 +58,7 @@ else
   test "$(jq 'length' <<< "$pr")" = 0
 fi
 
-git config user.name 'github-actions[bot]'
+git config user.name "$bot_login"
 git config user.email "$bot_email"
 git switch --detach "$base"
 if [[ -n $remote ]]; then
