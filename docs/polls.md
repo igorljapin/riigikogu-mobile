@@ -137,14 +137,24 @@ A deliberate rollback requires a polling cache generation change in both
 clients accept the older curated snapshot. Verify both installed apps after
 rollout.
 
-GitHub currently puts `GITHUB_TOKEN`-initiated PR workflows in an
-approval-required state. The updater runs the full suite before it proposes
-anything. A reviewer with write access must approve pending **Usability
-Contract** workflows from the PR, and review the data before a human merge.
-Confirm the Actions permission **Allow GitHub Actions to create and approve
-pull requests** if the bot receives a 403. The existing Pages source is
-`main` at the repository root and a human merge retains that publishing path.
-A bot token push alone does not trigger a Pages build. Revisit automation
-only after several successful reviewed cycles. Historical corrections, schema
-or mapping changes, rollbacks and flagged movements should continue through
-human review. [GitHub token behavior](https://docs.github.com/en/actions/concepts/security/github_token) · [Pages publishing](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+### GitHub App setup
+
+Before enabling proposals with this workflow, install a dedicated GitHub App on
+`igorljapin/riigikogu-mobile` with Contents and Pull requests set to read/write.
+Leave webhooks disabled and keep the App outside the main ruleset bypass list.
+In repository Settings → Secrets and variables → Actions, set the variable
+`POLLS_APP_CLIENT_ID` to the App’s client ID and the secret
+`POLLS_APP_PRIVATE_KEY` to its full PEM private key. Only the proposal job mints
+a short-lived installation token, scoped to this repository. Dry runs and
+unchanged feeds do not exercise these credentials.
+
+On the first changed feed, check that the App opens the data PR and the
+required **Usability Contract (full suite)** starts on its head. If a later
+change arrives before merge, the App updates the same PR and a fresh check
+should start. A matching candidate reuses the PR without another push.
+A maintainer reviews the data and merges after the check passes. Pages
+publishes from `main` at the repository root.
+
+An open PR from the old github-actions bot, or unmerged commits from that
+identity, will fail the ownership check. Review and resolve that branch
+before retrying. A legacy branch already merged into main can be reused.
