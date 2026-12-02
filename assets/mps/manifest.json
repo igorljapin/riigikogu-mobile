@@ -1,6 +1,6 @@
 {
   "source": "https://api.riigikogu.ee/api/plenary-members?lang=EN",
-  "fetchedAt": "2026-11-01",
+  "fetchedAt": "2026-12-02",
   "edge": 270,
   "quality": 80,
   "portraits": [
@@ -163,14 +163,6 @@
       "bytes": 6226,
       "sourceUrl": "https://api.riigikogu.ee/api/files/ef7e9a8d-f27a-401f-9b5d-6dc700107b3d/download",
       "sourceSha256": "b600e0afdfe00dc65c9b013ffd87e38e1b35f512fc4fd495771ba38c97d9ffe1"
-    },
-    {
-      "uuid": "315ea785-8f59-40e5-a158-3de8b908572f",
-      "name": "Maris Lauri",
-      "file": "assets/mps/315ea785-8f59-40e5-a158-3de8b908572f.webp",
-      "bytes": 5948,
-      "sourceUrl": "https://api.riigikogu.ee/api/files/3e39f392-2709-4c6b-be90-269703da1265/download",
-      "sourceSha256": "6c8bec8f80dff85590caf021118d6edf7344da01a706e6b1529e5033f03606de"
     },
     {
       "uuid": "31eee189-0019-469f-8469-7da564bf1af9",
@@ -747,6 +739,14 @@
       "bytes": 7074,
       "sourceUrl": "https://api.riigikogu.ee/api/files/7b167bee-5656-434f-bcb9-3ee196725e99/download",
       "sourceSha256": "61177ba3c87479292c8951e4411ef5e2d97481fd821d39a954c2474662fdb486"
+    },
+    {
+      "uuid": "db46f14c-3bdf-47a0-bed4-0172f7d942db",
+      "name": "Toomas Järveoja",
+      "file": "assets/mps/db46f14c-3bdf-47a0-bed4-0172f7d942db.webp",
+      "bytes": 7494,
+      "sourceUrl": "https://api.riigikogu.ee/api/files/68c8591f-fc32-4888-be38-f68f79cb5926/download",
+      "sourceSha256": "0d86223b472e8a0e22634b96b652217b70ab07eef23305bd13b7d8d13511fe61"
     },
     {
       "uuid": "db532de2-5abd-4b6d-a82c-2d9a75fd9d18",

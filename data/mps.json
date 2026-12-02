@@ -231,8 +231,8 @@
     "district": "Pärnumaa",
     "email": "andrei.korobeinik@riigikogu.ee",
     "usaFriendship": true,
-    "leftFaction": "Estonian Centre Party Parliamentary Group",
-    "leftFactionDate": "2024-03-06",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -279,8 +279,8 @@
     "district": "Kesklinn, Lasnamäe and Pirita districts of Tallinn",
     "email": "andres.sutt@riigikogu.ee",
     "usaFriendship": false,
-    "leftFaction": "Estonian Reform Party Parliamentary Group",
-    "leftFactionDate": "2025-03-25",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -708,8 +708,8 @@
     "district": "Lääne-Virumaa",
     "email": "hanno.pevkur@riigikogu.ee",
     "usaFriendship": false,
-    "leftFaction": "Estonian Reform Party Parliamentary Group",
-    "leftFactionDate": "2023-04-18",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -862,8 +862,8 @@
     "district": "Jõgevamaa and Tartumaa",
     "email": "irja.lutsar@riigikogu.ee",
     "usaFriendship": false,
-    "leftFaction": "Estonia 200 Parliamentary Group",
-    "leftFactionDate": "2025-04-21",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -1058,14 +1058,19 @@
         "name": "Constitutional Committee",
         "role": "member",
         "type": "ALALINE_KOMISJON"
+      },
+      {
+        "name": "Security Authorities Surveillance Select Committee",
+        "role": "Chairman",
+        "type": "ERIKOMISJON"
       }
     ],
     "boardRole": null,
     "district": "Hiiumaa, Läänemaa and Saaremaa",
     "email": "kalle.laanet@riigikogu.ee",
     "usaFriendship": false,
-    "leftFaction": "Estonian Reform Party Parliamentary Group",
-    "leftFactionDate": "2023-04-18",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -1193,8 +1198,8 @@
     "district": "Mustamäe and Nõmme districts of Tallinn",
     "email": "lauri.laats@riigikogu.ee",
     "usaFriendship": true,
-    "leftFaction": "Estonian Centre Party Parliamentary Group",
-    "leftFactionDate": "2024-03-06",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -1217,8 +1222,8 @@
     "district": "Järvamaa and Viljandimaa",
     "email": "lauri.laanemets@riigikogu.ee",
     "usaFriendship": false,
-    "leftFaction": "Social Democratic Party Parliamentary Group",
-    "leftFactionDate": "2025-03-17",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -1294,16 +1299,16 @@
     "district": "Võrumaa, Valgamaa and Põlvamaa",
     "email": "liina.kersna@riigikogu.ee",
     "usaFriendship": false,
-    "leftFaction": "Estonian Reform Party Parliamentary Group",
-    "leftFactionDate": "2025-04-16",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
-    "name": "Luisa Rõivas",
+    "name": "Luisa Värk",
     "uuid": "17d27ea5-b5e6-43e0-86db-ebc15bdd5788",
     "photoUrl": "https://api.riigikogu.ee/api/files/3f92d0b8-9e23-4af8-b135-31155ee6d7b5/download",
     "photo": "assets/mps/17d27ea5-b5e6-43e0-86db-ebc15bdd5788.webp",
-    "profileUrl": "https://www.riigikogu.ee/en/parliament-of-estonia/members-of-the-riigikogu/17d27ea5-b5e6-43e0-86db-ebc15bdd5788/luisa-roivas/",
+    "profileUrl": "https://www.riigikogu.ee/en/parliament-of-estonia/members-of-the-riigikogu/17d27ea5-b5e6-43e0-86db-ebc15bdd5788/luisa-vark/",
     "faction": "Estonian Reform Party Parliamentary Group",
     "registeredPartyId": "reform",
     "factionRole": null,
@@ -1352,8 +1357,8 @@
     "district": "Hiiumaa, Läänemaa and Saaremaa",
     "email": "madis.kallas@riigikogu.ee",
     "usaFriendship": false,
-    "leftFaction": "Social Democratic Party Parliamentary Group",
-    "leftFactionDate": "2025-03-17",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -1453,8 +1458,8 @@
     "district": "Kesklinn, Lasnamäe and Pirita districts of Tallinn",
     "email": "marek.reinaas@riigikogu.ee",
     "usaFriendship": false,
-    "leftFaction": "Estonia 200 Parliamentary Group",
-    "leftFactionDate": "2025-04-21",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -1529,35 +1534,6 @@
     "boardRole": null,
     "district": "Harjumaa and Raplamaa",
     "email": "mario.kadastik@riigikogu.ee",
-    "usaFriendship": true,
-    "leftFaction": null,
-    "leftFactionDate": null,
-    "active": true
-  },
-  {
-    "name": "Maris Lauri",
-    "uuid": "315ea785-8f59-40e5-a158-3de8b908572f",
-    "photoUrl": "https://api.riigikogu.ee/api/files/3e39f392-2709-4c6b-be90-269703da1265/download",
-    "photo": "assets/mps/315ea785-8f59-40e5-a158-3de8b908572f.webp",
-    "profileUrl": "https://www.riigikogu.ee/en/parliament-of-estonia/members-of-the-riigikogu/315ea785-8f59-40e5-a158-3de8b908572f/maris-lauri/",
-    "faction": "Estonian Reform Party Parliamentary Group",
-    "registeredPartyId": "reform",
-    "factionRole": null,
-    "committees": [
-      {
-        "name": "Finance Committee",
-        "role": "member",
-        "type": "ALALINE_KOMISJON"
-      },
-      {
-        "name": "Security Authorities Surveillance Select Committee",
-        "role": "Chairman",
-        "type": "ERIKOMISJON"
-      }
-    ],
-    "boardRole": null,
-    "district": "Mustamäe and Nõmme districts of Tallinn",
-    "email": "maris.lauri@riigikogu.ee",
     "usaFriendship": true,
     "leftFaction": null,
     "leftFactionDate": null,
@@ -1660,8 +1636,8 @@
     "district": "Harjumaa and Raplamaa",
     "email": "mart.vorklaev@riigikogu.ee",
     "usaFriendship": false,
-    "leftFaction": "Estonian Reform Party Parliamentary Group",
-    "leftFactionDate": "2023-04-18",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -1708,8 +1684,8 @@
     "district": "Haabersti, Põhja-Tallinn and Kristiine districts of Tallinn",
     "email": "mati.raidma@riigikogu.ee",
     "usaFriendship": true,
-    "leftFaction": "Estonian Reform Party Parliamentary Group",
-    "leftFactionDate": "2025-03-25",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -1756,8 +1732,8 @@
     "district": "City of Tartu",
     "email": "mihkel.lees@riigikogu.ee",
     "usaFriendship": false,
-    "leftFaction": "Estonian Reform Party Parliamentary Group",
-    "leftFactionDate": "2024-07-23",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -2012,8 +1988,8 @@
     "district": "Mustamäe and Nõmme districts of Tallinn",
     "email": "riina.sikkut@riigikogu.ee",
     "usaFriendship": false,
-    "leftFaction": "Social Democratic Party Parliamentary Group",
-    "leftFactionDate": "2023-04-18",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -2060,8 +2036,8 @@
     "district": "Haabersti, Põhja-Tallinn and Kristiine districts of Tallinn",
     "email": "signe.riisalo@riigikogu.ee",
     "usaFriendship": false,
-    "leftFaction": "Estonian Reform Party Parliamentary Group",
-    "leftFactionDate": "2023-04-18",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -2084,8 +2060,8 @@
     "district": "Harjumaa and Raplamaa",
     "email": "siim.pohlak@riigikogu.ee",
     "usaFriendship": false,
-    "leftFaction": "Estonian Conservative People’s Party Parliamentary Group",
-    "leftFactionDate": "2024-06-21",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -2258,6 +2234,30 @@
     "active": true
   },
   {
+    "name": "Toomas Järveoja",
+    "uuid": "db46f14c-3bdf-47a0-bed4-0172f7d942db",
+    "photoUrl": "https://api.riigikogu.ee/api/files/68c8591f-fc32-4888-be38-f68f79cb5926/download",
+    "photo": "assets/mps/db46f14c-3bdf-47a0-bed4-0172f7d942db.webp",
+    "profileUrl": "https://www.riigikogu.ee/en/parliament-of-estonia/members-of-the-riigikogu/db46f14c-3bdf-47a0-bed4-0172f7d942db/toomas-jarveoja/",
+    "faction": "Estonian Reform Party Parliamentary Group",
+    "registeredPartyId": "reform",
+    "factionRole": null,
+    "committees": [
+      {
+        "name": "Finance Committee",
+        "role": "member",
+        "type": "ALALINE_KOMISJON"
+      }
+    ],
+    "boardRole": null,
+    "district": "Jõgevamaa and Tartumaa",
+    "email": "toomas.jarveoja@riigikogu.ee",
+    "usaFriendship": false,
+    "leftFaction": null,
+    "leftFactionDate": null,
+    "active": true
+  },
+  {
     "name": "Toomas Kivimägi",
     "uuid": "906f1a0a-0000-4a96-866c-b30f2b6adc49",
     "photoUrl": "https://api.riigikogu.ee/api/files/5d11f442-fcef-477a-8f0b-1fd0fe5cc253/download",
@@ -2300,8 +2300,8 @@
     "district": "Harjumaa and Raplamaa",
     "email": "toomas.uibo@riigikogu.ee",
     "usaFriendship": false,
-    "leftFaction": "Estonia 200 Parliamentary Group",
-    "leftFactionDate": "2023-09-06",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -2430,8 +2430,8 @@
     "district": "Hiiumaa, Läänemaa and Saaremaa",
     "email": "urve.tiidus@riigikogu.ee",
     "usaFriendship": true,
-    "leftFaction": "Estonian Reform Party Parliamentary Group",
-    "leftFactionDate": "2024-07-24",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -2483,8 +2483,8 @@
     "district": "Kesklinn, Lasnamäe and Pirita districts of Tallinn",
     "email": "valdo.randpere@riigikogu.ee",
     "usaFriendship": false,
-    "leftFaction": "Estonian Reform Party Parliamentary Group",
-    "leftFactionDate": "2025-04-16",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -2589,8 +2589,8 @@
     "district": "City of Tartu",
     "email": "yoko.alender@riigikogu.ee",
     "usaFriendship": true,
-    "leftFaction": "Estonian Reform Party Parliamentary Group",
-    "leftFactionDate": "2024-07-23",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   },
   {
@@ -2637,8 +2637,8 @@
     "district": "Mustamäe and Nõmme districts of Tallinn",
     "email": "onne.pillak@riigikogu.ee",
     "usaFriendship": false,
-    "leftFaction": "Estonian Reform Party Parliamentary Group",
-    "leftFactionDate": "2024-07-23",
+    "leftFaction": null,
+    "leftFactionDate": null,
     "active": true
   }
 ]
