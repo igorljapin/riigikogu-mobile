@@ -92,10 +92,17 @@ A new check leaves the original retrieval time on unchanged published content.
 ## Update and review
 
 The **Weekly polling data** workflow checks every Wednesday at 09:00 Tallinn local time.
-For a manual check, choose **Run workflow** on `main`. The default **dry_run** validates and tests with
-read-only permissions. Clear it when a validated change should open or update
-the `automation/polls-data` PR. The scheduled check proposes a data PR for review
-when results change. The weekly workflow never writes to `main`.
+For a manual check, choose **Run workflow** on `main`. The default **dry_run**
+validates and tests with read-only permissions. Clear it to use the scheduled
+workflow behavior, including automatic merge for eligible updates.
+
+After validation and testing, the workflow opens or updates the
+`automation/polls-data` PR. The polling App merges it after the required
+**Usability Contract (full suite)** succeeds if the PR changes only
+`data/polls.json` and the validation report has no historical corrections or
+review flags. The merge requires the exact PR commit validated by the
+workflow. If the PR or tested main revision changes, or the check fails or
+takes too long, consult the workflow summary and review the PR manually.
 
 A no-write local rehearsal using capture files:
 
@@ -150,8 +157,9 @@ On the first changed feed, check that the App opens the data PR and the
 required **Usability Contract (full suite)** starts on its head. If a later
 change arrives before merge, the App updates the same PR and a fresh check
 should start. A matching candidate reuses the PR without another push.
-A maintainer reviews the data and merges after the check passes. Pages
-publishes from `main` at the repository root.
+For routine updates, check that the workflow summary confirms the merge and
+Pages deploys from `main` at the repository root. Flagged updates stay open for
+maintainer review.
 
 An open PR from the old github-actions bot, or unmerged commits from that
 identity, will fail the ownership check. Review and resolve that branch
