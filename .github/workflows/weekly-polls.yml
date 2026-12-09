@@ -74,7 +74,12 @@ jobs:
     needs: validate
     if: needs.validate.outputs.changed == 'true' && !inputs.dry_run
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
+    permissions:
+      checks: read
+      contents: read
+      pull-requests: read
+      statuses: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -97,16 +102,29 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
       - name: Open or update the data PR
+        id: proposal
         env:
           GH_TOKEN: ${{ steps.polls-app.outputs.token }}
           POLLS_APP_SLUG: ${{ steps.polls-app.outputs.app-slug }}
         run: |
           body="$RUNNER_TEMP/polls-pr.md"
           python3 scripts/polls_update_summary.py "$RUNNER_TEMP/polls-report.json" > "$body"
-          printf '\nThe full suite passed in the polling update workflow. Review the data diff and wait for the required Usability Contract check before merging.\n\n[Update workflow run](%s/%s/actions/runs/%s)\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$body"
-          if url=$(bash scripts/propose_polls.sh "$RUNNER_TEMP/candidate-polls.json" "$body" "$GITHUB_SHA"); then
+          printf '\nThe full suite passed in the polling update workflow. Routine updates can merge automatically after the required Usability Contract check passes. Review any historical corrections or flagged results before merging.\n\n[Update workflow run](%s/%s/actions/runs/%s)\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$body"
+          if proposal=$(bash scripts/propose_polls.sh "$RUNNER_TEMP/candidate-polls.json" "$body" "$GITHUB_SHA"); then
+            url=$(jq -er '.url' <<< "$proposal")
             printf 'Data pull request: %s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+            printf 'proposal=%s\n' "$proposal" >> "$GITHUB_OUTPUT"
           else
             echo 'Unable to propose the validated data. See the failed step log for the reason.' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
+      - name: Merge routine poll updates after Usability Contract
+        env:
+          GH_TOKEN: ${{ github.token }}
+          POLLS_APP_TOKEN: ${{ steps.polls-app.outputs.token }}
+          POLLS_APP_SLUG: ${{ steps.polls-app.outputs.app-slug }}
+          POLLS_PROPOSAL: ${{ steps.proposal.outputs.proposal }}
+        shell: bash
+        run: |
+          bash scripts/merge_polls.sh "$RUNNER_TEMP/polls-report.json" "$POLLS_PROPOSAL" "$GITHUB_SHA" |
+            tee -a "$GITHUB_STEP_SUMMARY"

@@ -50,7 +50,7 @@ PYCODE
 )
     # Keep the pending acquisition timestamp when the normalized contents match.
     if [[ $changed == False ]]; then
-      jq -r '.[0].url' <<< "$pr"
+      jq -c '.[0] | {url, head: .headRefOid}' <<< "$pr"
       exit 0
     fi
   fi
@@ -75,8 +75,9 @@ git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
   push origin "HEAD:refs/heads/$branch" >&2
 if [[ $(jq 'length' <<< "$pr") == 1 ]]; then
   number=$(jq -r '.[0].number' <<< "$pr")
-  jq -Rs '{body: .}' "$body" |
-    gh api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$number" --input - --jq .html_url
+  url=$(jq -Rs '{body: .}' "$body" |
+    gh api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$number" --input - --jq .html_url)
 else
-  gh pr create --base main --head "$branch" --title 'Update national polling data' --body-file "$body"
+  url=$(gh pr create --base main --head "$branch" --title 'Update national polling data' --body-file "$body")
 fi
+jq -nc --arg url "$url" --arg head "$(git rev-parse HEAD)" '{url: $url, head: $head}'
