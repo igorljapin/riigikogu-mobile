@@ -91,12 +91,10 @@ A new check leaves the original retrieval time on unchanged published content.
 
 ## Update and review
 
-The **Weekly polling data** workflow checks Wednesday and Thursday at 12:17 UTC.
-Thursday repeats the same validation so it can catch later releases or
-corrections. After the implementation is merged, choose the workflow's **Run
-workflow** button on `main`. The default **dry_run** validates and tests with
+The **Weekly polling data** workflow checks every Wednesday at 09:00 Tallinn local time.
+For a manual check, choose **Run workflow** on `main`. The default **dry_run** validates and tests with
 read-only permissions. Clear it when a validated change should open or update
-the `automation/polls-data` PR. Both scheduled checks propose reviewed data PRs
+the `automation/polls-data` PR. The scheduled check proposes a data PR for review
 when results change. The weekly workflow never writes to `main`.
 
 A no-write local rehearsal using capture files:
