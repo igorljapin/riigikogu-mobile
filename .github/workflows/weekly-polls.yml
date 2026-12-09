@@ -2,8 +2,8 @@ name: Weekly polling data
 
 on:
   schedule:
-    - cron: '17 12 * * 3'
-    - cron: '17 12 * * 4'
+    - cron: '0 9 * * 3'
+      timezone: 'Europe/Tallinn'
   workflow_dispatch:
     inputs:
       dry_run:
