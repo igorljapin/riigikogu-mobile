@@ -6,7 +6,7 @@ export default function renderPolls() {
     el('header', { className: 'screen-head' }, [
       el('h2', { className: 'screen-title' }, ['Party support']),
     ]),
-    pollScreen((rankings, trends, methodology) =>
-      el('div', { className: 'polls-stack' }, [rankings, trends, methodology])),
+    pollScreen((rankings, trends, methodology, seats) =>
+      el('div', { className: 'polls-stack' }, [rankings, seats, trends, methodology])),
   ]);
 }

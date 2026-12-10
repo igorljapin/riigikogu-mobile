@@ -78,6 +78,25 @@ values are 2.8% and 2.7% respectively, compared with 0.3% and 0.2% for the singl
 `Muu erakond` category. The [November 11 Reitingud.ee release](https://reitingud.ee/uudised/keskerakond-kasvatas-edu-isamaa-ees/)
 also matches all nine rows in the previous aggregate (12 October–8 November).
 
+### Seat projection
+
+`src/lib/seats.js` turns the selected wave into 101 seats. Every named party
+with at least 5% competes; Other never wins seats. Seats go one at a time to the
+highest quotient `share / k^0.9`, where k counts the seats a party already holds
+plus one. This modified d'Hondt rule is the one used in Estonia's nationwide
+compensation stage. It is checked here against Panoptikum's output, not yet
+against the statute text. On the 2,000 Norstat simulations in Panoptikum's
+`forecast.json` (generated 21 November 2026) it reproduced 1,980 allocations
+exactly. The other 20 differed by one seat because Panoptikum publishes rounded
+shares. Plain d'Hondt reproduced 37.
+
+The ranges come from 2,000 redraws of the poll. Each redraw is a Dirichlet
+sample sized to the wave's `effectiveVoters`. The redraws are seeded from the
+series and wave, so a given wave always shows the same figures. They measure
+sampling error only. House effects, late swing and turnout are excluded, as are
+the district stage and the national list's closed-list order. The panel
+therefore says it is not a forecast.
+
 ## Refresh and offline behavior
 
 Polls loads the app's own `data/polls.json` when opened or retried. The loader

@@ -48,7 +48,7 @@ test('Polls loads on demand and offers series, exact observations, table and met
   await expect(exact).toContainText('Center 25.3%');
 
   await page.getByText('Compare parties').click();
-  await page.getByRole('checkbox', { name: 'Reform' }).check();
+  await page.getByRole('checkbox', { name: 'Reform', exact: true }).check();
   await expect(exact).toContainText('Reform 12.3%');
   await page.getByText('View results as a table').click();
   const table = page.getByRole('table', { name: /Party support by fieldwork/ });

@@ -1,0 +1,120 @@
+import { el, replace } from '../dom.js';
+import { pollSeatParties } from '../lib/polls.js';
+import { allocateSeats, majorityChance, MAJORITY, seedFrom, simulateSeats, TOTAL_SEATS } from '../lib/seats.js';
+import { formatDate, percentage } from './rankings.js';
+
+const simulations = new Map();
+
+function simulationFor(series, wave, parties) {
+  const key = `${series}:${wave.id}:${wave.end}`;
+  if (!simulations.has(key)) {
+    simulations.set(key, simulateSeats(parties, wave.sample.effectiveVoters, { seed: seedFrom(key) }));
+  }
+  return simulations.get(key);
+}
+
+export function chance(value) {
+  if (value <= 0) return '0%';
+  if (value >= 1) return '100%';
+  if (value < 0.01) return '<1%';
+  if (value > 0.99) return '>99%';
+  return `${Math.round(value * 100)}%`;
+}
+
+/**
+ * Seats at the selected wave: the modified d'Hondt allocation of the published
+ * shares, its 95% range from sampling error, and a majority checker.
+ */
+export function pollSeatsPanel(data, series, wave) {
+  const parties = pollSeatParties(data, wave);
+  const seats = allocateSeats(parties);
+  const simulation = simulationFor(series, wave, parties);
+  const named = data.parties
+    .map((party, index) => ({ ...party, index, share: parties[index].share, seats: seats[party.id], range: simulation.parties[party.id] }))
+    .filter(({ other }) => !other)
+    .sort((a, b) => b.seats - a.seats || b.share - a.share);
+  const seated = named.filter(({ seats: won }) => won > 0);
+
+  const bar = el('div', { className: 'polls-seat-bar', 'aria-hidden': 'true' }, [
+    ...seated.map(({ id, color, seats: won }) => el('span', {
+      'data-party': id, style: `width:${won / TOTAL_SEATS * 100}%;background:${color}`,
+    })),
+    el('span', { className: 'polls-seat-majority', style: `left:${MAJORITY / TOTAL_SEATS * 100}%` }),
+  ]);
+
+  const table = el('table', { className: 'polls-seat-table' }, [
+    el('caption', {}, [`Projected seats from fieldwork ending ${formatDate(wave.end)}`]),
+    el('thead', {}, [el('tr', {}, [
+      el('th', { scope: 'col' }, ['Party']),
+      el('th', { scope: 'col' }, ['Poll']),
+      el('th', { scope: 'col' }, ['Seats']),
+      el('th', { scope: 'col' }, ['95% range']),
+      el('th', { scope: 'col' }, ['Wins seats']),
+    ])]),
+    el('tbody', {}, named.map(({ id, name, color, share, seats: won, range }) => el('tr', { 'data-party': id }, [
+      el('th', { scope: 'row' }, [
+        el('span', { className: 'polls-swatch', style: `background:${color}`, 'aria-hidden': 'true' }), name,
+      ]),
+      el('td', {}, [percentage(share * data.scale, data.scale)]),
+      el('td', { className: 'polls-seat-count' }, [String(won)]),
+      el('td', {}, [range.low === range.high ? String(range.low) : `${range.low}–${range.high}`]),
+      el('td', {}, [chance(range.inParliament)]),
+    ]))),
+  ]);
+
+  const selected = new Set();
+  const result = el('p', { className: 'polls-coalition-result', role: 'status', 'data-testid': 'polls-coalition' });
+  function update() {
+    const chosen = named.filter(({ id }) => selected.has(id));
+    if (!chosen.length) {
+      replace(result, 'Choose parties to see whether they would reach 51 seats.');
+      return;
+    }
+    const total = chosen.reduce((sum, { seats: won }) => sum + won, 0);
+    const odds = majorityChance(simulation, chosen.map(({ index }) => index));
+    replace(result,
+      el('strong', {}, [`${total} of ${TOTAL_SEATS} seats`]),
+      total >= MAJORITY ? ` · a majority at this poll, ${total - MAJORITY} to spare. ` : ` · ${MAJORITY - total} short of a majority at this poll. `,
+      `Chance of ${MAJORITY} or more seats: ${chance(odds)}.`,
+    );
+  }
+  const picker = el('fieldset', { className: 'polls-coalition' }, [
+    el('legend', {}, ['Check a majority']),
+    ...named.filter(({ range }) => range.inParliament > 0).map(({ id, name, color, seats: won }) => el('label', {}, [
+      el('input', {
+        type: 'checkbox',
+        onchange: (event) => {
+          if (event.target.checked) selected.add(id);
+          else selected.delete(id);
+          update();
+        },
+      }),
+      el('span', { className: 'polls-swatch', style: `background:${color}`, 'aria-hidden': 'true' }),
+      `${name} (${won})`,
+    ])),
+  ]);
+  update();
+
+  return el('section', { className: 'polls-card polls-seats', 'aria-labelledby': 'polls-seats-title', 'data-testid': 'polls-seats' }, [
+    el('h2', { id: 'polls-seats-title' }, ['Seats at this poll']),
+    el('p', { className: 'polls-muted' }, [
+      `If the election had been held during fieldwork (${formatDate(wave.start)} – ${formatDate(wave.end)}). `,
+      `${MAJORITY} of ${TOTAL_SEATS} seats is a majority.`,
+    ]),
+    bar,
+    el('div', { className: 'polls-table-scroll polls-seat-scroll', tabIndex: 0, role: 'region', 'aria-label': 'Projected seats' }, [table]),
+    picker,
+    result,
+    el('details', { className: 'polls-disclosure' }, [
+      el('summary', {}, ['How seats are calculated']),
+      el('p', {}, [
+        'Parties with at least 5% share the 101 seats by the modified d’Hondt method the Riigikogu Election Act uses for national compensation mandates (divisors 1, 2^0.9, 3^0.9 …). ',
+        'The calculation is nationwide only; a party with a strongly regional vote can occasionally end up a seat away from it.',
+      ]),
+      el('p', {}, [
+        `The range and the chances come from ${simulation.draws.toLocaleString('en-GB')} redraws of this poll from its effective sample of ${wave.sample.effectiveVoters.toLocaleString('en-GB')} respondents. `,
+        'They measure sampling error only, not how opinion may move before election day. This is not a forecast.',
+      ]),
+    ]),
+  ]);
+}
