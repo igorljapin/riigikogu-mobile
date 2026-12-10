@@ -34,7 +34,7 @@ const FORBIDDEN = [
 ];
 
 test('the lib directory is not empty', () => {
-  assert.deepEqual(libFiles.sort(), ['calculator.js', 'factions.js', 'polls.js', 'seats.js']);
+  assert.deepEqual(libFiles.sort(), ['calculator.js', 'factions.js', 'poll-insights.js', 'polls.js', 'seats.js']);
 });
 
 for (const name of libFiles) {

@@ -40,7 +40,8 @@ repo has broken before:
 | `index.html` | Hand-written **shell**, ~1 KB. A `<div id=app>` and one `<script type=module>`. No data, no view markup, no inline styles. |
 | `styles.css` | The whole stylesheet, plain CSS. Party colours are **not** here — `src/app.js` publishes them as `--party-<id>` from `parties.json`. |
 | `src/app.js`, `src/data.js`, `src/dom.js` | Entry point + tab router; runtime loader for `data/*.json`; three DOM helpers. |
-| `src/lib/*.js` | Pure, unit-tested logic: `calculator.js`, `factions.js`. No DOM, no I/O. |
+| `src/lib/*.js` | Pure, unit-tested logic: `calculator.js`, `factions.js`, `polls.js`, `seats.js` (seat projection), `poll-insights.js` (margins, comparisons, majorities, chart geometry). No DOM, no I/O. |
+| `src/polls/*.js` | The Polls screen shared by both surfaces: one module per panel (`rankings`, `trends`, `seats`, `detail`, `headline`, `heatmap`) plus `controls.js` and `screen.js`. Styled by `polls.css`. Redesign layer, like `src/views/`. See `docs/POLLS_UI_UPDATE_GUIDE.md`. |
 | `src/views/*.js` | `parliament.js` (composition + Board), `mps.js`, `calculator.js`, `board.js`. **The redesign layer**, together with `styles.css`. |
 | `desktop/index.html`, `desktop/manifest.json` | The desktop surface's own shell (same hand-written-shell rule as `index.html`) and its own manifest — `scope` is `/riigikogu-mobile/desktop/`, nested inside the mobile app's, so the two install as two separate apps. |
 | `desktop.css` | The desktop stylesheet, built on the same design tokens as `styles.css` at desktop density. Party colours are data-driven here too, never hardcoded. |

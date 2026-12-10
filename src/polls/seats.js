@@ -1,7 +1,31 @@
 import { el, replace } from '../dom.js';
+import { hemicycleSeats, minimalMajorities } from '../lib/poll-insights.js';
 import { pollSeatParties } from '../lib/polls.js';
 import { allocateSeats, majorityChance, MAJORITY, seedFrom, simulateSeats, TOTAL_SEATS } from '../lib/seats.js';
+import { svgElement } from './controls.js';
 import { formatDate, percentage } from './rankings.js';
+
+const SEAT_POSITIONS = hemicycleSeats(TOTAL_SEATS);
+const SHOWN_MAJORITIES = 5;
+
+/** A 101-seat hemicycle, filled left to right in the order given. */
+function hemicycle(groups, caption, testid) {
+  const svg = svgElement('svg', { viewBox: '-1.08 -1.08 2.16 1.16', 'aria-hidden': 'true', focusable: 'false' });
+  let seat = 0;
+  for (const { id, color, seats } of groups) {
+    for (let index = 0; index < seats && seat < SEAT_POSITIONS.length; index++, seat++) {
+      const { x, y } = SEAT_POSITIONS[seat];
+      svg.append(svgElement('circle', { cx: x.toFixed(4), cy: (-y).toFixed(4), r: 0.052, fill: color, 'data-party': id }));
+    }
+  }
+  for (; seat < SEAT_POSITIONS.length; seat++) {
+    const { x, y } = SEAT_POSITIONS[seat];
+    svg.append(svgElement('circle', { cx: x.toFixed(4), cy: (-y).toFixed(4), r: 0.052, class: 'polls-hemicycle-empty' }));
+  }
+  return el('figure', { className: 'polls-hemicycle', 'data-testid': testid }, [
+    svg, el('figcaption', {}, caption),
+  ]);
+}
 
 const simulations = new Map();
 
@@ -25,7 +49,7 @@ export function chance(value) {
  * Seats at the selected wave: the modified d'Hondt allocation of the published
  * shares, its 95% range from sampling error, and a majority checker.
  */
-export function pollSeatsPanel(data, series, wave) {
+export function pollSeatsPanel(data, series, wave, context = null) {
   const parties = pollSeatParties(data, wave);
   const seats = allocateSeats(parties);
   const simulation = simulationFor(series, wave, parties);
@@ -34,6 +58,33 @@ export function pollSeatsPanel(data, series, wave) {
     .filter(({ other }) => !other)
     .sort((a, b) => b.seats - a.seats || b.share - a.share);
   const seated = named.filter(({ seats: won }) => won > 0);
+  // Today's seats are the voting-bloc counts in data/meta.json: the number
+  // majority arithmetic uses. Non-affiliated members with no party are their
+  // own bucket and never join a party's count.
+  const today = context?.votingBloc ?? null;
+  const order = new Map(named.map(({ id }, index) => [id, index]));
+  const todayGroups = today ? [
+    ...Object.entries(today).filter(([id]) => order.has(id))
+      .sort(([a], [b]) => order.get(a) - order.get(b))
+      .map(([id, count]) => ({ id, seats: count, color: named[order.get(id)].color })),
+    { id: 'unaligned', seats: today.unaligned ?? 0, color: context.unalignedColor ?? '#808080' },
+  ] : null;
+  const majorities = minimalMajorities(named.map(({ id, seats: won }) => ({ id, seats: won })), MAJORITY);
+  const nameOf = new Map(named.map((party) => [party.id, party]));
+  function majorityList(list, testid) {
+    return el('ul', { className: 'polls-majorities', 'data-testid': testid }, list.map(({ members, total }) => {
+      const odds = majorityChance(simulation, members.map(({ id }) => nameOf.get(id).index));
+      return el('li', {}, [
+        el('span', { className: 'polls-majority-parties' }, members.map(({ id }, index) => [
+          index ? ' + ' : '',
+          el('span', { className: 'polls-swatch', style: `background:${nameOf.get(id).color}`, 'aria-hidden': 'true' }),
+          nameOf.get(id).name,
+        ])),
+        el('strong', {}, [`${total}`]),
+        el('span', { className: 'polls-muted' }, [`${chance(odds)} chance of ${MAJORITY}+`]),
+      ]);
+    }));
+  }
 
   const bar = el('div', { className: 'polls-seat-bar', 'aria-hidden': 'true' }, [
     ...seated.map(({ id, color, seats: won }) => el('span', {
@@ -50,6 +101,7 @@ export function pollSeatsPanel(data, series, wave) {
       el('th', { scope: 'col' }, ['Seats']),
       el('th', { scope: 'col' }, ['95% range']),
       el('th', { scope: 'col' }, ['Wins seats']),
+      today ? el('th', { scope: 'col' }, ['Today']) : null,
     ])]),
     el('tbody', {}, named.map(({ id, name, color, share, seats: won, range }) => el('tr', { 'data-party': id }, [
       el('th', { scope: 'row' }, [
@@ -59,7 +111,13 @@ export function pollSeatsPanel(data, series, wave) {
       el('td', { className: 'polls-seat-count' }, [String(won)]),
       el('td', {}, [range.low === range.high ? String(range.low) : `${range.low}–${range.high}`]),
       el('td', {}, [chance(range.inParliament)]),
+      today ? el('td', { className: 'polls-seat-today' }, [String(today[id] ?? 0)]) : null,
     ]))),
+    today ? el('tfoot', {}, [el('tr', {}, [
+      el('th', { scope: 'row' }, ['Unaligned, with no party']),
+      el('td', {}, ['']), el('td', {}, ['–']), el('td', {}, ['']), el('td', {}, ['']),
+      el('td', { className: 'polls-seat-today' }, [String(today.unaligned ?? 0)]),
+    ])]) : null,
   ]);
 
   const selected = new Set();
@@ -102,9 +160,22 @@ export function pollSeatsPanel(data, series, wave) {
       `${MAJORITY} of ${TOTAL_SEATS} seats is a majority.`,
     ]),
     bar,
+    el('div', { className: 'polls-hemicycles' }, [
+      todayGroups ? hemicycle(todayGroups, [el('strong', {}, ['Today']), ' · seats by voting bloc']
+        , 'polls-hemicycle-today') : null,
+      hemicycle(seated, [el('strong', {}, ['At this poll']), ` · ${formatDate(wave.end)}`], 'polls-hemicycle-poll'),
+    ]),
     el('div', { className: 'polls-table-scroll polls-seat-scroll', tabIndex: 0, role: 'region', 'aria-label': 'Projected seats' }, [table]),
     picker,
     result,
+    el('h3', { className: 'polls-group-title' }, [`Every combination that just reaches ${MAJORITY}`]),
+    el('p', { className: 'polls-muted' }, ['Each needs all of its parties: drop any one and it falls short. Arithmetic only, not a judgement of who would govern together.']),
+    majorityList(majorities.slice(0, SHOWN_MAJORITIES), 'polls-majorities'),
+    majorities.length > SHOWN_MAJORITIES ? el('details', { className: 'polls-disclosure' }, [
+      el('summary', {}, [`Show ${majorities.length - SHOWN_MAJORITIES} more`]),
+      majorityList(majorities.slice(SHOWN_MAJORITIES)),
+    ]) : null,
+
     el('details', { className: 'polls-disclosure' }, [
       el('summary', {}, ['How seats are calculated']),
       el('p', {}, [

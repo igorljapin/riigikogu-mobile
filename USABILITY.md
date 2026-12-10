@@ -965,14 +965,25 @@ the variable outside that job, and the reviewer's push runs everything in full.
 | Must always be true | Enforced by |
 |---|---|
 | Both surfaces open Party support through their fourth navigation item. Polling data starts loading on demand. | `tier1/polls.spec.js`, `tier1/desktop/shell.spec.js` |
-| Four-week results are the default. Weekly selection uses its own observations and comparison, sourced fieldwork dates and samples. Other is always last and expandable. | `tier1/polls.spec.js`, `unit/polls.test.mjs`, `python/test_polls.py` |
-| Trends default to six months and three parties, and offer date filtering, party comparison, exact pointer and keyboard readings, and a results table. Missing values remain unavailable and break the line. | `tier1/polls.spec.js`, `unit/polls.test.mjs` |
+| Four-week results are the default, chosen with a two-button series switch. Weekly selection uses its own observations and comparison, sourced fieldwork dates and samples. Other is always last and expandable. | `tier1/polls.spec.js`, `unit/polls.test.mjs`, `python/test_polls.py` |
+| The snapshot summarises fieldwork, sample and the largest 95% margin of error, and states up to three key movements derived from the data: the lead, the biggest change and the party nearest the threshold. | `tier1/polls-redesign.spec.js`, `unit/poll-insights.test.mjs` |
+| Each party's bar shows its 95% margin of error, the 5% threshold and a 12-month mini-chart. Changes compare with the previous result, four weeks earlier or one year earlier, and are emphasised only when larger than the change's 95% margin. Parties under 5% are grouped separately, with Other last. | `tier1/polls-redesign.spec.js`, `unit/poll-insights.test.mjs` |
+| Trends default to six months and three parties, and offer range buttons, party chips, exact pointer and keyboard readings, and a results table. Lines carry their own labels, which never overlap. The 5% threshold and the elections inside the range are marked. Missing values remain unavailable and break the line. | `tier1/polls.spec.js`, `tier1/polls-redesign.spec.js`, `unit/polls.test.mjs` |
 | The selected wave is translated into seats with the modified d'Hondt rule (divisors k^0.9, 5% national threshold, Other excluded): counts sum to 101, each carries a 95% range and a chance of passing the threshold drawn from the wave's effective sample, and a coalition picker states the seat total, the distance to 51 and the chance of 51 or more. The panel says it is not a forecast. | `unit/seats.test.mjs`, `tier1/polls-seats.spec.js` |
-| The desktop view shows both panels side by side where space permits, with the seat projection below them. The mobile view stacks rankings, seats, trends and methodology. Both accommodate narrow screens and light/dark preferences. | `tier1/polls-layout.spec.js` |
+| Seats at the poll are shown beside today's seats, and today's are the voting-bloc counts from `data/meta.json`, with unaligned members as their own bucket. Every minimal majority — each party needed — is listed with its chance of 51 or more. | `tier1/polls-redesign.spec.js`, `unit/poll-insights.test.mjs` |
+| A party opens its detail: weekly polls as dots against the four-week line and its 95% band, its high and low this term (fieldwork after 5 March 2023) and its rank month by month. | `tier1/polls-redesign.spec.js`, `unit/poll-insights.test.mjs` |
+| Desktop adds four headline figures (leader, biggest four-week mover, the governing parties' combined support from `alignment.json`, fieldwork) and a 24-month heatmap of share or monthly change whose cells pin on click. Mobile shows neither. | `tier1/polls-redesign.spec.js` |
+| The desktop view shows rankings and trends side by side where space permits, under the headline figures, with seats, history, party detail and methodology below. The mobile view stacks rankings, trends, seats, party detail and methodology. Both accommodate narrow screens and light/dark preferences. | `tier1/polls-layout.spec.js` |
 | Loading, empty, errors and overdue states are readable. Polling failures do not block Parliament, Members/Directory or Calculator. | `tier1/polls.spec.js` |
 | The shared installed apps reuse the last validated snapshot, label offline results and handle first-time offline use. A malformed refresh cannot replace saved results. | `pwa/polls-offline.spec.js` |
 
 Polls panels and controls are shared by the two surface-specific views.
-`polls-series`, `polls-rankings`, `polls-range`, `polls-chart`,
-`polls-observation`, `polls-table`, `polls-seats`, `polls-coalition`,
-`polls-methodology` and `polls-status` identify the stable controls and outputs. See the [polling update guide](docs/polls.md).
+`polls-series`, `polls-summary`, `polls-movements`, `polls-compare`,
+`polls-rankings`, `polls-range`, `polls-chart`, `polls-observation`,
+`polls-table`, `polls-seats`, `polls-hemicycle-today`, `polls-hemicycle-poll`,
+`polls-coalition`, `polls-majorities`, `polls-party-detail`,
+`polls-detail-party`, `polls-detail-chart`, `polls-detail-stats`,
+`polls-rank-strip`, `polls-headline`, `polls-heatmap`, `polls-heatmap-mode`,
+`polls-heatmap-readout`, `polls-methodology` and `polls-status` identify the
+stable controls and outputs. See the [polling update guide](docs/polls.md) and
+the [Polls interface guide](docs/POLLS_UI_UPDATE_GUIDE.md).
