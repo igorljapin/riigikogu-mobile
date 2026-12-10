@@ -967,11 +967,12 @@ the variable outside that job, and the reviewer's push runs everything in full.
 | Both surfaces open Party support through their fourth navigation item. Polling data starts loading on demand. | `tier1/polls.spec.js`, `tier1/desktop/shell.spec.js` |
 | Four-week results are the default. Weekly selection uses its own observations and comparison, sourced fieldwork dates and samples. Other is always last and expandable. | `tier1/polls.spec.js`, `unit/polls.test.mjs`, `python/test_polls.py` |
 | Trends default to six months and three parties, and offer date filtering, party comparison, exact pointer and keyboard readings, and a results table. Missing values remain unavailable and break the line. | `tier1/polls.spec.js`, `unit/polls.test.mjs` |
-| The desktop view shows both panels side by side where space permits. The mobile view stacks rankings, trends and methodology. Both accommodate narrow screens and light/dark preferences. | `tier1/polls-layout.spec.js` |
+| The selected wave is translated into seats with the modified d'Hondt rule (divisors k^0.9, 5% national threshold, Other excluded): counts sum to 101, each carries a 95% range and a chance of passing the threshold drawn from the wave's effective sample, and a coalition picker states the seat total, the distance to 51 and the chance of 51 or more. The panel says it is not a forecast. | `unit/seats.test.mjs`, `tier1/polls-seats.spec.js` |
+| The desktop view shows both panels side by side where space permits, with the seat projection below them. The mobile view stacks rankings, seats, trends and methodology. Both accommodate narrow screens and light/dark preferences. | `tier1/polls-layout.spec.js` |
 | Loading, empty, errors and overdue states are readable. Polling failures do not block Parliament, Members/Directory or Calculator. | `tier1/polls.spec.js` |
 | The shared installed apps reuse the last validated snapshot, label offline results and handle first-time offline use. A malformed refresh cannot replace saved results. | `pwa/polls-offline.spec.js` |
 
 Polls panels and controls are shared by the two surface-specific views.
 `polls-series`, `polls-rankings`, `polls-range`, `polls-chart`,
-`polls-observation`, `polls-table`, `polls-methodology` and `polls-status`
-identify the stable controls and outputs. See the [polling update guide](docs/polls.md).
+`polls-observation`, `polls-table`, `polls-seats`, `polls-coalition`,
+`polls-methodology` and `polls-status` identify the stable controls and outputs. See the [polling update guide](docs/polls.md).

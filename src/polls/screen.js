@@ -2,6 +2,7 @@ import { el, replace } from '../dom.js';
 import { isPollOverdue, pollRankings, SERIES } from '../lib/polls.js';
 import { loadPolls } from '../polls-data.js';
 import { pollMethodology, pollRankingsPanel } from './rankings.js';
+import { pollSeatsPanel } from './seats.js';
 import { pollTrendsPanel } from './trends.js';
 
 function notice(text, warning = false) {
@@ -41,6 +42,7 @@ export function pollScreen(layout) {
           pollRankingsPanel(data, wave, rows),
           pollTrendsPanel(data, series, rows),
           pollMethodology(wave),
+          pollSeatsPanel(data, series, wave),
         ));
       }
       renderSeries();

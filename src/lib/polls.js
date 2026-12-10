@@ -149,3 +149,18 @@ export function isPollOverdue(wave, now, days = OVERDUE_DAYS) {
 export function pollGap(earlier, later) {
   return Date.parse(later.end) - Date.parse(earlier.end) > 10 * DAY_MS;
 }
+
+/**
+ * A wave's categories in the shape the seat projection takes: every category,
+ * so the shares sum to 100, with the grouped Other categories ineligible.
+ * They are a source bucket, independent candidates and parties that have never
+ * approached the threshold; a party that did would be promoted to a named
+ * category in `data/poll-parties.json` first.
+ */
+export function pollSeatParties(data, wave) {
+  return data.parties.map(({ id, other }) => ({
+    id,
+    share: (wave.values[id] ?? 0) / data.scale,
+    eligible: !other,
+  }));
+}
