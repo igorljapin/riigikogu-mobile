@@ -1,22 +1,17 @@
 import { el, replace } from '../dom.js';
+import { ELECTIONS, spreadLabels } from '../lib/poll-insights.js';
 import { pollCalendarTicks, pollGap, pollHistory, pollValue } from '../lib/polls.js';
+import { THRESHOLD } from '../lib/seats.js';
+import { chip, segmented, svgElement } from './controls.js';
 import { formatDate, percentage } from './rankings.js';
 
-const RANGES = [[3, 'Three months'], [6, 'Six months'], [12, 'One year'], [0, 'All history']];
 const shortDate = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const yearOnly = new Intl.DateTimeFormat('en-GB', { year: 'numeric', timeZone: 'UTC' });
-
-function svgElement(tag, attributes = {}, label = '') {
-  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
-  if (label) node.textContent = label;
-  return node;
-}
 
 function chart(data, waves, parties) {
   const width = 400;
   const height = 208;
-  const plot = { left: 42, right: 382, top: 30, bottom: 168 };
+  const plot = { left: 42, right: 318, top: 30, bottom: 168 };
   const times = waves.map((wave) => Date.parse(wave.end));
   const first = times[0];
   const last = times.at(-1);
@@ -60,6 +55,27 @@ function chart(data, waves, parties) {
   });
   labelAt('Fieldwork end date', (plot.left + plot.right) / 2, 199, 'polls-axis-title');
 
+  if (THRESHOLD <= top) {
+    svg.append(svgElement('line', {
+      x1: plot.left, x2: plot.right, y1: y(THRESHOLD), y2: y(THRESHOLD),
+      class: 'polls-threshold-line', 'vector-effect': 'non-scaling-stroke',
+    }));
+    labelAt(`${THRESHOLD}% threshold`, plot.left + 4, y(THRESHOLD) - 7, 'polls-axis-left polls-threshold-label');
+  }
+  for (const election of ELECTIONS) {
+    const time = Date.parse(election.date);
+    if (!extent || time < first || time > last) continue;
+    const position = chartX(time);
+    svg.append(svgElement('line', {
+      x1: position, x2: position, y1: plot.top - 4, y2: plot.bottom,
+      class: 'polls-election-line', 'vector-effect': 'non-scaling-stroke',
+    }));
+    frame.append(el('span', {
+      className: 'polls-election-label', 'data-election': election.date,
+      style: `left:${position / width * 100}%;top:${(plot.top - 9) / height * 100}%`,
+    }, [election.label.replace(' Riigikogu election', ' election')]));
+  }
+
   values.forEach((observations, partyIndex) => {
     const color = parties[partyIndex].color;
     const joinsPrevious = (index) => index > 0 && observations[index - 1] !== null &&
@@ -79,6 +95,37 @@ function chart(data, waves, parties) {
       'stroke-linecap': 'round', 'stroke-linejoin': 'round',
     }));
   });
+
+  // Direct labels at each line's end replace a legend. They are nudged apart
+  // once the chart has a size, so they never overlap at any width.
+  const ends = values.map((row) => {
+    for (let index = row.length - 1; index >= 0; index--) if (row[index] !== null) return row[index];
+    return null;
+  });
+  const labels = parties.map(({ id, name, color }, index) => ends[index] === null ? null : el('span', {
+    className: 'polls-line-label', 'data-party': id, style: `left:${(plot.right + 5) / width * 100}%;color:${color}`,
+  }, [el('span', { className: 'polls-line-name' }, [name]), ' ',
+    el('span', { className: 'polls-line-value' }, [percentage(ends[index], data.scale)])]));
+  const placeLabels = () => {
+    const scale = frame.clientWidth / width || 1;
+    const live = labels.map((label, index) => [label, index]).filter(([label]) => label);
+    const placed = spreadLabels(live.map(([, index]) => y(ends[index] / data.scale)), 15 / scale, plot.top - 6, plot.bottom + 6);
+    live.forEach(([label], position) => { label.style.top = `${placed[position] / height * 100}%`; });
+  };
+  frame.append(...labels.filter(Boolean));
+  placeLabels();
+  if (typeof ResizeObserver === 'function') {
+    let attached = false;
+    const observer = new ResizeObserver(() => {
+      if (frame.isConnected) {
+        attached = true;
+        placeLabels();
+      } else if (attached) {
+        observer.disconnect();
+      }
+    });
+    observer.observe(frame);
+  }
 
   const selection = svgElement('g');
   const date = el('output', { className: 'polls-observation', 'data-testid': 'polls-observation' });
@@ -169,35 +216,27 @@ export function pollTrendsPanel(data, series, rankings) {
     }
   };
   const message = el('div', { role: 'status' });
-  const range = el('select', {
-    id: 'polls-range', 'data-testid': 'polls-range',
-    onchange: (event) => {
-      months = Number(event.target.value);
-      redraw();
-    },
-  }, RANGES.map(([value, name]) => el('option', { value, selected: value === months }, [name])));
-  const options = el('details', { className: 'polls-disclosure polls-party-options' }, [
-    el('summary', {}, ['Compare parties']),
-    el('fieldset', { 'aria-label': 'Parties to compare' }, rankings.map(({ id, name, color }) =>
-      el('label', {}, [
-        el('input', {
-          type: 'checkbox', checked: selected.has(id),
-          onchange: (event) => {
-            if (event.target.checked) selected.add(id);
-            else selected.delete(id);
-            redraw();
-          },
-        }),
-        el('span', { className: 'polls-swatch', style: `background:${color}`, 'aria-hidden': 'true' }),
-        name,
-      ]))),
+  const firstYear = data.series[series][0].end.slice(0, 4);
+  const range = segmented({
+    label: 'Date range', testid: 'polls-range', value: months,
+    options: [[3, '3 mo'], [6, '6 mo'], [12, '1 yr'], [0, `Since ${firstYear}`]],
+    onChange: (value) => { months = Number(value); redraw(); },
+  });
+  const options = el('fieldset', { className: 'polls-chips' }, [
+    el('legend', {}, ['Compare parties']),
+    ...rankings.map(({ id, name, color }) => chip({
+      text: name, color, checked: selected.has(id),
+      onChange: (checked) => {
+        if (checked) selected.add(id);
+        else selected.delete(id);
+        redraw();
+      },
+    })),
   ]);
   redraw();
   return el('section', { className: 'polls-card', 'aria-labelledby': 'polls-trends' }, [
     el('h2', { id: 'polls-trends' }, ['Support over time']),
-    el('div', { className: 'polls-chart-controls' }, [
-      el('label', { htmlFor: range.id }, ['Date range']), range,
-    ]),
+    el('div', { className: 'polls-chart-controls' }, [range]),
     options, message, plot, table,
   ]);
 }

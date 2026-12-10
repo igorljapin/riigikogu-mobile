@@ -23,10 +23,10 @@ test('Polls loads on demand and offers series, exact observations, table and met
   await expect(page.getByRole('status')).toHaveText('Loading polling data…');
   resume();
 
-  const series = page.getByLabel('Polling series');
+  const series = page.getByTestId('polls-series');
   const chart = page.getByTestId('polls-chart');
   const exact = page.getByTestId('polls-observation');
-  await expect(series).toHaveValue('fourWeek');
+  await expect(series.getByRole('radio', { name: 'Four-week' })).toBeChecked();
   await expect(page.getByText('Published 18 Nov 2026')).toBeVisible();
   await expect(page.getByTestId('polls-rankings').locator('li').first()).toContainText('Center25.3%+0.4 pp');
   await expect(page.getByTestId('polls-rankings').locator('li').last()).toContainText('Other2.8%+0.1 pp');
@@ -35,8 +35,9 @@ test('Polls loads on demand and offers series, exact observations, table and met
   await page.getByText('What’s included in Other').click();
   await expect(page.getByText('Independent candidate')).toBeVisible();
 
-  await expect(page.getByLabel('Date range')).toHaveValue('6');
-  await page.getByLabel('Date range').selectOption({ label: 'All history' });
+  const range = page.getByRole('radiogroup', { name: 'Date range' });
+  await expect(range.getByRole('radio', { name: '6 mo' })).toBeChecked();
+  await range.getByRole('radio', { name: /^Since \d{4}$/ }).check();
   await expect(chart).toContainText('Support (%)');
   await expect(chart).toContainText('Fieldwork end date');
   await expect(exact).toContainText('Center 25.3%');
@@ -55,15 +56,16 @@ test('Polls loads on demand and offers series, exact observations, table and met
   await expect(table.getByRole('columnheader', { name: 'Reform' })).toBeVisible();
   await expect(table.getByRole('cell', { name: '12.3%' })).toBeVisible();
 
-  await page.getByText('Methodology', { exact: true }).click();
-  await expect(page.getByText('2,760')).toBeVisible();
-  await expect(page.getByText('4,000')).toBeVisible();
+  const methodology = page.getByTestId('polls-methodology');
+  await methodology.getByText('Methodology', { exact: true }).click();
+  await expect(methodology.getByText('2,760')).toBeVisible();
+  await expect(methodology.getByText('4,000')).toBeVisible();
 
-  await series.selectOption({ label: 'Weekly results' });
+  await series.getByRole('radio', { name: 'Weekly' }).check();
   await expect(page.getByText('Source snapshot retrieved 18 Nov 2026')).toBeVisible();
   await expect(page.getByTestId('polls-rankings').locator('li').first()).toContainText('Center24.7%−0.4 pp');
-  await page.getByText('Methodology', { exact: true }).click();
-  await expect(page.getByText('696', { exact: true })).toBeVisible();
+  await page.getByTestId('polls-methodology').getByText('Methodology', { exact: true }).click();
+  await expect(page.getByTestId('polls-methodology').getByText('696', { exact: true })).toBeVisible();
 });
 
 test('a polling failure is isolated and the retry can show empty and overdue states', async ({ page }) => {

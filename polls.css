@@ -73,16 +73,143 @@
 .polls-rankings { display: grid; gap: 10px; }
 .polls-rankings li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 3px 8px;
-  align-items: baseline;
+  grid-template-columns: minmax(0, 1fr) auto auto 64px;
+  grid-template-areas: "name value change spark" "bar bar moe spark";
+  gap: 4px 10px;
+  align-items: center;
 }
+.polls-rankings li > .polls-party-name { grid-area: name; }
+.polls-rankings li > .polls-value { grid-area: value; }
+.polls-rankings li > .polls-change { grid-area: change; }
+.polls-rankings li > .polls-spark { grid-area: spark; width: 64px; height: 26px; }
+.polls-rankings li > .polls-bar { grid-area: bar; }
+.polls-rankings li > .polls-moe { grid-area: moe; }
 .polls-party-name { font-weight: 600; overflow-wrap: anywhere; }
 .polls-value, .polls-change, .polls-observation { font-variant-numeric: tabular-nums; }
 .polls-value, .polls-change { font-size: var(--polls-detail-size); }
 .polls-change { min-width: 6ch; text-align: right; color: var(--muted); }
-.polls-bar { grid-column: 1 / -1; height: 6px; border-radius: 8px; background: var(--track); }
+.polls-change-significant { color: var(--text); font-weight: 700; }
+.polls-bar { position: relative; height: 6px; border-radius: 8px; background: var(--track); }
 .polls-bar span { display: block; height: 100%; border-radius: inherit; }
+.polls-moe-range {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text) 20%, transparent);
+}
+.polls-threshold-tick {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  margin-left: -1px;
+  background: color-mix(in srgb, var(--text) 55%, transparent);
+}
+.polls-moe { min-width: 6ch; text-align: right; color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.polls-spark-threshold { stroke: var(--muted); stroke-width: 0.75; stroke-dasharray: 2 2; }
+.polls-party-link {
+  justify-self: start;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.polls-party-link:hover { text-decoration-color: currentColor; }
+.polls-group-title {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.polls-rankings-below { opacity: 0.92; }
+.polls-ranking-groups { container-type: inline-size; }
+@container (width < 280px) {
+  .polls-rankings li { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name value change" "bar bar moe"; }
+  .polls-rankings li > .polls-spark { display: none; }
+}
+
+/* Summary, key movements and the shared controls */
+.polls-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  justify-content: start;
+  gap: 8px 22px;
+  margin: 8px 0 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--track);
+}
+.polls-summary dt { color: var(--muted); font-size: 0.75rem; }
+.polls-summary dd { margin: 2px 0 0; font-weight: var(--polls-label-weight); font-variant-numeric: tabular-nums; }
+@media (max-width: 380px) { .polls-summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.polls-movements { display: grid; gap: 6px; margin: 12px 0; padding: 0; list-style: none; font-size: var(--polls-detail-size); }
+.polls-movements li { position: relative; padding-left: 14px; }
+.polls-movements li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.polls-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--track);
+}
+.polls-segment { position: relative; display: flex; }
+.polls-segment input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.polls-segment span {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: var(--polls-detail-size);
+  font-weight: var(--polls-label-weight);
+  white-space: nowrap;
+}
+.polls-segment:has(input:checked) span { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+.polls-segment:has(input:focus-visible) span { outline: 2px solid var(--accent); outline-offset: 1px; }
+.polls-compare { margin-bottom: 4px; }
+.polls-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; padding: 0; min-width: 0; border: 0; }
+.polls-chips legend { margin-bottom: 4px; padding: 0; color: var(--muted); font-size: var(--polls-detail-size); font-weight: var(--polls-label-weight); }
+.polls-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: var(--polls-detail-size);
+  cursor: pointer;
+}
+.polls-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.polls-chip .polls-swatch { opacity: 0.45; }
+.polls-chip:has(input:checked) { border-color: color-mix(in srgb, var(--text) 45%, transparent); background: var(--track); color: var(--text); font-weight: 600; }
+.polls-chip:has(input:checked) .polls-swatch { opacity: 1; }
+.polls-chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .polls-disclosure summary {
   display: list-item;
@@ -99,23 +226,6 @@
 .polls-sample dd { margin: 0; text-align: right; font-weight: var(--polls-label-weight); }
 
 .polls-chart-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.polls-party-options fieldset {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 12px;
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-  border: 0;
-}
-.polls-party-options label {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  gap: 6px;
-  font-size: var(--polls-detail-size);
-  cursor: pointer;
-}
 .polls-swatch { flex: 0 0 10px; height: 10px; border-radius: 50%; }
 .polls-plot {
   width: 100%;
@@ -145,10 +255,36 @@
 }
 .polls-cursor { stroke: var(--muted); stroke-dasharray: 3 4; }
 .polls-series-line { stroke-width: 1.75px; }
+.polls-threshold-line { stroke: var(--muted); stroke-dasharray: 5 4; opacity: 0.8; }
+.polls-threshold-label { font-size: 10px; }
+.polls-election-line { stroke: color-mix(in srgb, var(--muted) 70%, transparent); stroke-dasharray: 1 3; }
+.polls-election-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0 3px;
+  background: var(--card);
+  color: var(--muted);
+  font: 500 10px/1.2 var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.polls-line-label {
+  position: absolute;
+  max-width: calc(20% + 8px);
+  overflow: hidden;
+  transform: translateY(-50%);
+  font: 650 11px/1.2 var(--sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.polls-line-value { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
 .polls-marker { stroke: var(--card); stroke-width: 1; }
 
 @container (width < 480px) {
   .polls-axis-date-alternate { display: none; }
+  .polls-line-value { display: none; }
+  .polls-election-label { font-size: 9px; }
 }
 .polls-slider { display: grid; margin-top: 8px; font-size: var(--polls-detail-size); font-weight: var(--polls-label-weight); }
 .polls-slider input { width: 100%; height: 44px; margin: 0; }
@@ -227,6 +363,12 @@
 .polls-seat-table th[scope="row"] { font-weight: 600; }
 .polls-seat-table th[scope="row"] .polls-swatch { display: inline-block; width: 10px; margin-right: 8px; vertical-align: -1px; }
 .polls-seat-table td:nth-child(4) { white-space: nowrap; }
+@container (width < 440px) {
+  .polls-seat-table { font-size: 0.8rem !important; }
+  .polls-seat-table :is(th, td):nth-child(2) { display: none; }
+  .polls-seat-table th[scope="row"] .polls-swatch { margin-right: 5px; }
+  .polls-seat-table tfoot th { white-space: normal !important; }
+}
 @container (width < 520px) {
   .polls-seat-table :is(th, td) { padding-inline: 4px; }
   .polls-seat-table thead th { vertical-align: bottom; }
@@ -259,4 +401,89 @@
   background: var(--track);
   font-size: var(--polls-detail-size);
   font-variant-numeric: tabular-nums;
+}
+
+/* Seats today and at this poll */
+.polls-hemicycles { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 12px 16px; margin: 14px 0 4px; }
+.polls-hemicycle { margin: 0; text-align: center; }
+.polls-hemicycle svg { display: block; width: 100%; max-width: 320px; margin-inline: auto; }
+.polls-hemicycle figcaption { margin-top: 4px; color: var(--muted); font-size: var(--polls-detail-size); }
+.polls-hemicycle figcaption strong { color: var(--text); }
+.polls-hemicycle-empty { fill: var(--track); }
+.polls-seat-today { color: var(--muted); }
+.polls-seat-table tfoot th { font-weight: 500; color: var(--muted); }
+.polls-majorities { display: grid; gap: 2px; margin: 8px 0 0; padding: 0; list-style: none; font-size: var(--polls-detail-size); }
+.polls-majorities li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  align-items: baseline;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.polls-majorities li > .polls-muted { grid-column: 1 / -1; font-size: 0.75rem; }
+.polls-majorities strong { font-variant-numeric: tabular-nums; }
+.polls-majority-parties .polls-swatch { display: inline-block; width: 9px; height: 9px; margin-right: 4px; }
+
+/* Party in detail */
+.polls-detail .polls-chart-controls { margin-bottom: 6px; }
+.polls-detail-now { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--polls-detail-size); }
+.polls-detail-now strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.polls-detail-now .polls-swatch { width: 12px; height: 12px; flex-basis: 12px; }
+.polls-detail-chart { max-width: 760px; }
+.polls-detail-chart svg { cursor: default; }
+.polls-detail-band { opacity: 0.16; }
+.polls-detail-dot { opacity: 0.55; }
+.polls-detail-gridline { stroke-dasharray: 2 3; }
+.polls-detail-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.polls-detail-stats > div { padding: 8px 10px; border-radius: 10px; background: var(--track); }
+.polls-detail-stats dt { color: var(--muted); font-size: 0.75rem; }
+.polls-detail-stats dd { margin: 2px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.polls-detail-stats dd.polls-muted { font-weight: 400; font-size: 0.75rem; }
+.polls-rank-strip { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; margin: 6px 0; padding: 0; list-style: none; }
+.polls-rank-strip li {
+  display: grid;
+  justify-items: center;
+  padding: 5px 0;
+  border-radius: 7px;
+  background: var(--track);
+  font-variant-numeric: tabular-nums;
+}
+.polls-rank-strip li.is-first { background: color-mix(in srgb, var(--accent) 22%, var(--card)); }
+.polls-rank-strip span { color: var(--muted); font-size: 10px; }
+
+/* Desktop: headline figures and the history heatmap */
+.polls-headline { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--polls-gap); }
+.polls-kpi { display: grid; gap: 4px; align-content: start; padding: 14px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.polls-kpi-label { color: var(--muted); font-size: var(--polls-detail-size); font-weight: var(--polls-label-weight); }
+.polls-kpi-value { font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.polls-kpi-value span { color: var(--muted); font-weight: 600; }
+.polls-kpi-detail { color: var(--muted); font-size: var(--polls-detail-size); }
+.polls-heatmap-scroll { max-height: none; }
+.polls-heatmap-table { border-collapse: separate !important; border-spacing: 2px; }
+.polls-heatmap-table :is(th, td) { border-bottom: 0 !important; }
+.polls-heatmap-table td { padding: 0 !important; border-radius: 4px; }
+.polls-heatmap-table thead th { color: var(--muted); font-weight: 500; font-size: 11px; text-align: center; white-space: nowrap; }
+.polls-heatmap-table tbody th { position: sticky; left: 0; z-index: 1; background: var(--card); font-weight: 600; white-space: nowrap; }
+.polls-heatmap-table tbody th .polls-swatch { display: inline-block; width: 9px; height: 9px; margin-right: 6px; }
+.polls-heatmap-table button {
+  display: block;
+  width: 100%;
+  min-width: 38px;
+  min-height: 30px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: 500 11.5px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.polls-heatmap-table button:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 45%, transparent); }
+.polls-heatmap-table button.is-pinned { box-shadow: inset 0 0 0 2px var(--text); font-weight: 700; }
+.polls-heatmap-readout { display: block; min-height: 1.5em; margin-top: 8px; font-size: var(--polls-detail-size); font-variant-numeric: tabular-nums; }
+
+@media (min-width: 1080px) {
+  .polls-desktop .polls-plot { max-width: none; }
 }

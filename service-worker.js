@@ -61,7 +61,7 @@
 // v11 delivers November committee/group-role updates and Andres Sutt's portrait.
 // v12 precaches the Polls interface on both surfaces.
 // v13 refreshes Polls typography and chart assets.
-const CACHE_NAME = 'riigikogu-mobile-v14';
+const CACHE_NAME = 'riigikogu-mobile-v15';
 const POLLS_CACHE = 'riigikogu-polls-data-v1';
 const POLLS_URL = new URL('./data/polls.json', self.location.href).href;
 
@@ -110,12 +110,17 @@ const PRECACHE_ASSETS = [
   './src/lib/calculator.js',
   './src/lib/factions.js',
   './src/lib/polls.js',
+  './src/lib/poll-insights.js',
   './src/lib/seats.js',
   './src/polls-data.js',
   './src/polls/rankings.js',
   './src/polls/trends.js',
   './src/polls/screen.js',
   './src/polls/seats.js',
+  './src/polls/controls.js',
+  './src/polls/detail.js',
+  './src/polls/headline.js',
+  './src/polls/heatmap.js',
 
   './src/app.js',
   './src/views/parliament.js',

@@ -31,7 +31,7 @@ for (const surface of [
     await expect(result).toContainText('Chance of 51 or more seats: 93%.');
 
     // The weekly series has its own, smaller sample and therefore wider ranges.
-    await page.getByLabel('Polling series').selectOption('weekly');
+    await page.getByTestId('polls-series').getByRole('radio', { name: 'Weekly' }).check();
     await expect(panel.locator('tr[data-party="center"]')).toContainText('2824–32');
     await expect(panel.getByTestId('polls-coalition')).toHaveText('Choose parties to see whether they would reach 51 seats.');
 
