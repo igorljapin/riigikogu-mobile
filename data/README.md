@@ -120,8 +120,13 @@ Three states, and the third one matters:
 | State | Meaning | Counted toward a bloc? |
 |---|---|---|
 | in a registered group | ordinary member | yes, their own party |
-| `defectors` | left a group, joined another party, votes with it | yes, `votesWith` |
+| `defectors` | declared alignment with another party | yes, `votesWith` |
 | `unaligned` | left a group, joined **no** party | **never** |
+
+A `defectors` entry normally applies when the MP is registered as non-affiliated.
+Set `whileRegisteredWith` to the original group's party ID when a documented
+switch precedes a change in the registry. The voting alignment applies while
+the MP is registered with that group and after becoming non-affiliated.
 
 **The `unaligned` MPs have no whip and no common position. Never add one to a
 bloc to reach a majority.** As of 2026-08-11 there are 9 of them, and with the

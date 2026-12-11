@@ -164,11 +164,16 @@ function monthYear(iso) {
 
 /**
  * The amber note for the MPs whose registered group and voting bloc disagree.
- * Built from `leftFaction`/`leftFactionDate` — both API-derived — so it stays
- * true after the next defection with nobody editing a string.
+ * Use the announcement during a transition and the API's group history after
+ * the registry records the departure.
  */
 function partyHistory(data, mp) {
   if (!mp.defector && !mp.unaligned) return null;
+
+  if (mp.defector?.whileRegisteredWith === mp.registeredPartyId) {
+    return `${mp.defector.note}. Registered with ${partyShort(data, mp.registeredPartyId)}. `
+      + `Counted with ${partyShort(data, mp.votingBlocPartyId)}.`;
+  }
 
   const left = data.parties.find((p) => p.factionName === mp.leftFaction)?.short;
   const when = monthYear(mp.leftFactionDate);

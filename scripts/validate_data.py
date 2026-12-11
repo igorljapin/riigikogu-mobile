@@ -17,6 +17,8 @@ import re
 import sys
 from pathlib import Path
 
+from build_data import defector_applies, stale_entries
+
 TOTAL_SEATS = 101
 BOARD_ROLES = [
     "President of the Riigikogu",
@@ -260,23 +262,17 @@ def check(
             err(f"alignment.json: blocs references unknown party {pid!r}")
         if bloc not in ("coalition", "opposition"):
             err(f"alignment.json: {pid} has invalid bloc {bloc!r}")
-    # A stale entry — someone the overlay lists who has rejoined a group or left
-    # parliament — is inert: every reader (build_meta, the recount below, and
-    # src/lib/factions.js) consults the overlay for registered non-affiliated MPs
-    # only, so no seat moves. --allow-stale-alignment downgrades exactly the
-    # rules that say so, for the monthly job alone: it may not write the
-    # overlay, and a minister resuming their mandate *in their group* is a
-    # routine event it must be able to hand to the reviewer as ♻️ rather than
-    # die on. A malformed entry (bad votesWith, overlap, duplicate) stays fatal.
+    # The monthly job reports stale entries for review. Malformed entries
+    # (unknown parties, overlap, duplicates) stay fatal.
     stale = warn if allow_stale else err
     stale_suffix = " — STALE, remove before merge" if allow_stale else ""
     for uid, d in defectors.items():
-        if uid not in by_uuid:
-            stale(f"alignment.json: defector {uid} is not in the roster{stale_suffix}")
-        elif by_uuid[uid]["registeredPartyId"] != "independent":
-            stale(f"alignment.json: defector {by_uuid[uid]['name']} is not non-affiliated{stale_suffix}")
         if d.get("votesWith") not in party_ids or d.get("votesWith") == "independent":
             err(f"alignment.json: defector {uid} votesWith {d.get('votesWith')!r} is invalid")
+        if "whileRegisteredWith" in d:
+            party = d["whileRegisteredWith"]
+            if not isinstance(party, str) or party not in party_ids or party in ("independent", d.get("votesWith")):
+                err(f"alignment.json: defector {uid} whileRegisteredWith {party!r} is invalid")
 
     # every non-affiliated MP in exactly one of defectors / unaligned
     overlap = set(defectors) & set(unaligned)
@@ -294,9 +290,10 @@ def check(
             f"alignment.json: {by_uuid[uid]['name']} is non-affiliated but in neither "
             "list — PENDING CLASSIFICATION (counted toward no bloc)"
         )
-    for uid in sorted((set(defectors) | set(unaligned)) - nonaff):
-        name = by_uuid[uid]["name"] if uid in by_uuid else uid
-        stale(f"alignment.json: stale entry — {name} is no longer non-affiliated{stale_suffix}")
+    for uid in stale_entries(alignment, mps):
+        mp = by_uuid.get(uid)
+        reason = f"{mp['name']} is registered with {mp['faction']}" if mp else f"{uid} is absent"
+        stale(f"alignment.json: stale entry — {reason}{stale_suffix}")
 
     # ---- seat arithmetic ------------------------------------------------- #
     registered = meta.get("registered", {})
@@ -312,13 +309,12 @@ def check(
     for m in mps:
         pid = m["registeredPartyId"]
         exp_reg[pid] = exp_reg.get(pid, 0) + 1
-        if pid != "independent":
-            exp_vote[pid] = exp_vote.get(pid, 0) + 1
-        elif m["uuid"] in defectors:
-            tgt = defectors[m["uuid"]]["votesWith"]
-            exp_vote[tgt] = exp_vote.get(tgt, 0) + 1
-        else:
-            exp_vote["unaligned"] += 1
+        record = defectors.get(m["uuid"])
+        if record is not None and defector_applies(m, record):
+            pid = record["votesWith"]
+        elif pid == "independent":
+            pid = "unaligned"
+        exp_vote[pid] = exp_vote.get(pid, 0) + 1
     if registered != exp_reg:
         err(f"meta.json: registered {registered} != recomputed {exp_reg}")
     if voting != exp_vote:

@@ -110,7 +110,11 @@ test.describe('Tier 2 — Members directory against data/*.json (Phase 4)', () =
       await page.locator(`[data-testid="mp-row"][data-mp-uuid="${uuid}"]`).click();
       const popup = page.getByTestId('mp-popup');
       await expect(popup.getByTestId('mp-party')).toHaveAttribute('data-party-id', defector.votesWith);
-      await expect(popup.getByTestId('mp-party-history')).toBeVisible();
+      const history = popup.getByTestId('mp-party-history');
+      await expect(history).toBeVisible();
+      if (activeMps.find((mp) => mp.uuid === uuid).registeredPartyId === defector.whileRegisteredWith) {
+        await expect(history).toContainText(defector.note);
+      }
       await page.getByTestId('mp-popup-close').click();
     }
   });

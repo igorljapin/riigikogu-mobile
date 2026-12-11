@@ -14,8 +14,8 @@ committed baseline and the freshly fetched one — and writes a change report:
     🟡 Board            President or a Vice-President changed.
     🟢 Routine          committee moves, faction offices, photo, e-mail,
                         district, friendship-group membership, name spelling.
-    ♻️  Stale alignment  a uuid in `alignment.json` that is no longer
-                        non-affiliated — rejoined a group, or left parliament.
+    ♻️  Stale alignment  an MP in `alignment.json` who left parliament or is
+                        registered with a group incompatible with the entry.
     🪑 Seating          an MP with no seat, or a seat held by someone who is no
                         longer an MP. `data/seating.json` is curated by hand —
                         the API publishes no seat — so a roster change leaves
@@ -39,6 +39,8 @@ import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+from build_data import stale_entries
 
 # Fields whose change is routine — noted in the PR, never a gate. `faction` is
 # deliberately absent: it is classified separately, because under §40-42 the
@@ -166,7 +168,7 @@ def classify(base_dir: Path, cur_dir: Path) -> dict:
             })
 
     # ---- ♻️ stale alignment ---------------------------------------------- #
-    for uid in sorted(classified):
+    for uid in stale_entries(alignment, list(cur.values())):
         m = cur.get(uid)
         if m is None:
             report["stale_alignment"].append({
@@ -176,7 +178,7 @@ def classify(base_dir: Path, cur_dir: Path) -> dict:
                 or (base[uid]["name"] if uid in base else uid),
                 "reason": "no longer in parliament",
             })
-        elif m["registeredPartyId"] != "independent":
+        else:
             report["stale_alignment"].append({
                 "uuid": uid,
                 "name": m["name"],

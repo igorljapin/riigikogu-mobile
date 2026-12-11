@@ -15,17 +15,17 @@
   },
   "votingBloc": {
     "reform": 38,
-    "e200": 12,
-    "sde": 14,
+    "e200": 11,
+    "sde": 15,
     "ekre": 9,
     "isamaa": 12,
     "center": 10,
     "unaligned": 6
   },
-  "coalitionSeats": 50,
-  "oppositionSeats": 45,
+  "coalitionSeats": 49,
+  "oppositionSeats": 46,
   "unalignedSeats": 6,
   "coalitionHasMajority": false,
-  "updatedAt": "2026-12-11T08:23:41Z",
+  "updatedAt": "2026-12-11T09:24:17Z",
   "sourceDate": "2026-12-11"
 }

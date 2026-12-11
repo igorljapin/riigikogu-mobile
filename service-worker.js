@@ -62,7 +62,7 @@
 // v12 precaches the Polls interface on both surfaces.
 // v13 refreshes Polls typography and chart assets.
 // v16 refreshes the December MP roster, seat assignment, and precached portrait.
-const CACHE_NAME = 'riigikogu-mobile-v16';
+const CACHE_NAME = 'riigikogu-mobile-v17';
 const POLLS_CACHE = 'riigikogu-polls-data-v1';
 const POLLS_URL = new URL('./data/polls.json', self.location.href).href;
 

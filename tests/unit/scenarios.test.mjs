@@ -41,11 +41,8 @@ test('S1 — the Coalition preset', pendingAlignmentSkip, () => {
   assert.equal(result.seats, expected);
   assert.equal(result.seats, meta.coalitionSeats);
 
-  // Snapshot recorded 52 / ✓ Majority. Reform 39→38 (Kiili, 2026-08-10) and
-  // Eesti 200 13→12 (Stoicescu, 2026-08-09) put the government at 50 of 101 —
-  // a minority government, and the single most consequential data change in
-  // the whole rebuild.
-  assert.equal(result.seats, 50);
+  // Rästa's announced alignment on 2026-12-10 takes the coalition from 50 to 49.
+  assert.equal(result.seats, 49);
   assert.equal(result.hasMajority, false);
   assert.equal(result.hasMajority, meta.coalitionHasMajority);
 
@@ -65,11 +62,8 @@ test('S2 — the Opposition preset', pendingAlignmentSkip, () => {
   assert.equal(result.hasMajority, false);
 
   // Snapshot recorded 49, which folded 6 party-less MPs into the opposition.
-  // The preset now selects only parties with a declared bloc, so it reads 45
-  // and the 6 unaligned MPs are counted by nobody. See §8.4 of the snapshot.
-  // Kiili and Kunnas aligned with Centre on 2026-09-30 (42→44); Eesmaa's
-  // announced Isamaa alignment on 2026-10-26 adds one more (44→45).
-  assert.equal(result.seats, 45);
+  // The app now counts Rästa with SDE (45→46) and keeps six MPs unaligned.
+  assert.equal(result.seats, 46);
   assert.equal(result.breakdown.independent.selected, 0);
 });
 
