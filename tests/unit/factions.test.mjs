@@ -78,23 +78,21 @@ test('an MP in a group votes with their own party', () => {
   assert.equal(votingBlocPartyId(inGroup, alignment), inGroup.registeredPartyId);
 });
 
-test('a defector votes with the party they joined, not the group they left', pendingAlignmentSkip, () => {
+test('each valid defector record assigns the MP to its voting bloc', pendingAlignmentSkip, () => {
   for (const [uuid, defector] of Object.entries(alignment.defectors)) {
     const mp = mps.find((m) => m.uuid === uuid);
     assert.ok(mp, `defector ${defector.name} is not in the roster`);
 
-    // Registered non-affiliated…
-    assert.equal(mp.registeredPartyId, INDEPENDENT_PARTY_ID, `${defector.name} is not registered non-affiliated`);
-    // …but voting with their new party.
+    assert.ok([INDEPENDENT_PARTY_ID, defector.whileRegisteredWith].includes(mp.registeredPartyId));
     assert.equal(votingBlocPartyId(mp, alignment), defector.votesWith);
     assert.notEqual(votingBlocPartyId(mp, alignment), INDEPENDENT_PARTY_ID);
   }
 });
 
-test('defector precedence beats registered party — the eleven are not filed as independent', pendingAlignmentSkip, () => {
+test('every defector contributes to an aligned party', pendingAlignmentSkip, () => {
   const defectorCount = Object.keys(alignment.defectors).length;
   const attributed = roster.filter(
-    (mp) => mp.registeredPartyId === INDEPENDENT_PARTY_ID && mp.votingBlocPartyId !== INDEPENDENT_PARTY_ID,
+    (mp) => mp.registeredPartyId !== mp.votingBlocPartyId,
   );
   assert.equal(attributed.length, defectorCount);
 });
@@ -147,6 +145,19 @@ test('a stale overlay entry moves no seat — the registry outranks it', () => {
   const nonAffiliated = { ...back, registeredPartyId: INDEPENDENT_PARTY_ID };
   assert.equal(votingBlocPartyId(nonAffiliated, stale), 'b');
   assert.equal(isUnaligned(nonAffiliated, { ...stale, defectors: {} }), true);
+});
+
+test('an announced switch applies in the original group and after formal departure', () => {
+  const overlay = {
+    ...tinyAlignment,
+    defectors: { x: { votesWith: 'b', whileRegisteredWith: 'a' } },
+  };
+  const members = ['a', INDEPENDENT_PARTY_ID, 'c'].map((registeredPartyId) => ({
+    uuid: 'x', name: 'Member', registeredPartyId,
+  }));
+  const resolved = buildRoster(members, overlay);
+  assert.deepEqual(resolved.map((mp) => mp.registeredPartyId), ['a', INDEPENDENT_PARTY_ID, 'c']);
+  assert.deepEqual(resolved.map((mp) => mp.votingBlocPartyId), ['b', 'b', 'c']);
 });
 
 /* ================================================================== *

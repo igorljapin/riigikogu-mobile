@@ -391,7 +391,7 @@ class StaleAlignmentFlag(SeatingCase):
             result = self.validate(self.make_stale(tmp))
         out = result.stdout + result.stderr
         self.assertEqual(result.returncode, 1, out)
-        self.assertIn("is no longer non-affiliated", out)
+        self.assertIn("stale entry", out)
 
     def test_the_flag_downgrades_it_to_a_warning(self):
         with TemporaryDirectory() as tmp:

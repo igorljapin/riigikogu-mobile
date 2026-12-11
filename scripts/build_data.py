@@ -379,11 +379,24 @@ def apply_safe_default(alignment: dict, mps: list[dict]) -> list[str]:
     return added
 
 
+def defector_applies(mp: dict, record: dict) -> bool:
+    """Match the declared transition or a formally non-affiliated MP."""
+    return mp["registeredPartyId"] in ("independent", record.get("whileRegisteredWith"))
+
+
 def stale_entries(alignment: dict, mps: list[dict]) -> list[str]:
-    """uuids in the overlay that are no longer non-affiliated (or gone)."""
-    nonaff = {mp["uuid"] for mp in mps if mp["registeredPartyId"] == "independent"}
-    listed = set(alignment.get("defectors", {})) | set(alignment.get("unaligned", []))
-    return sorted(listed - nonaff)
+    """Overlay entries whose MP is absent or registered with an incompatible group."""
+    by_uuid = {mp["uuid"]: mp for mp in mps}
+    defectors = alignment.get("defectors", {})
+    stale = {
+        uid for uid, record in defectors.items()
+        if uid not in by_uuid or not defector_applies(by_uuid[uid], record)
+    }
+    stale.update(
+        uid for uid in alignment.get("unaligned", [])
+        if uid not in by_uuid or by_uuid[uid]["registeredPartyId"] != "independent"
+    )
+    return sorted(stale)
 
 
 def build_meta(mps: list[dict], alignment: dict, unclassified: str = "raise") -> dict:
@@ -411,11 +424,13 @@ def build_meta(mps: list[dict], alignment: dict, unclassified: str = "raise") ->
     voting["unaligned"] = 0
 
     for mp in mps:
-        registered[mp["registeredPartyId"]] += 1
-        if mp["registeredPartyId"] != "independent":
-            voting[mp["registeredPartyId"]] += 1
-        elif mp["uuid"] in defectors:
-            voting[defectors[mp["uuid"]]["votesWith"]] += 1
+        party = mp["registeredPartyId"]
+        registered[party] += 1
+        record = defectors.get(mp["uuid"])
+        if record is not None and defector_applies(mp, record):
+            voting[record["votesWith"]] += 1
+        elif party != "independent":
+            voting[party] += 1
         elif mp["uuid"] in unaligned or unclassified == "unaligned":
             voting["unaligned"] += 1
         else:

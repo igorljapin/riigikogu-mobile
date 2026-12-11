@@ -207,9 +207,9 @@ def render(report: dict, month_year: str) -> str:
     lines += seat_table(before, after, "votingBloc")
     lines += [
         "",
-        "Registered = the API's formal group sizes. Voting bloc = those plus the "
-        "defectors `alignment.json` maps to a party. The calculator uses the voting "
-        "bloc; both sum to 101.",
+        "Registered seats come from the API's formal group sizes. The voting-bloc "
+        "counts and calculator use the curated voting alignments in `alignment.json` "
+        "where they apply. Both counts sum to 101.",
         "",
         "</details>",
         "",
@@ -244,11 +244,8 @@ def render(report: dict, month_year: str) -> str:
             lines.append(f"- **{s['name']}** — {s['reason']}; remove their entry.")
         lines += [
             "",
-            "These uuids are in `defectors` or `unaligned` but are no longer "
-            "non-affiliated. They move no seat — the overlay is read for "
-            "non-affiliated MPs only — but `validate_data.py` fails on them "
-            "everywhere except this job, so the suite on this PR stays red "
-            "until they are removed in it.",
+            "The seat totals use the current registry for these entries. "
+            "Remove them from `alignment.json` to pass validation outside this job.",
             "",
         ]
 

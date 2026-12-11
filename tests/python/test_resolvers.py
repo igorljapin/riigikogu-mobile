@@ -404,6 +404,26 @@ class TestDefectionIsSurfaced(Fixture):
         self.assertEqual(sum(after["registered"].values()), 101)
         self.assertEqual(sum(after["votingBloc"].values()), 101)
 
+    def test_announced_alignment_survives_formal_departure(self):
+        overlay = copy.deepcopy(self.alignment)
+        mp = next(m for m in self.mps if m["name"] == self.DEFECTOR)
+        overlay["defectors"][mp["uuid"]] = {
+            "votesWith": "sde", "whileRegisteredWith": "reform",
+        }
+
+        before = B.build_meta(self.mps, self.alignment)
+        announced = B.build_meta(self.mps, overlay)
+        self.assertEqual(announced["registered"], before["registered"])
+        self.assertEqual(announced["coalitionSeats"], before["coalitionSeats"] - 1)
+        self.assertEqual(announced["oppositionSeats"], before["oppositionSeats"] + 1)
+        self.assertNotIn(mp["uuid"], B.stale_entries(overlay, self.mps))
+
+        departed_mps = B.build_mps(self.simulate(), self.usa)
+        departed = B.build_meta(departed_mps, overlay)
+        self.assertEqual(departed["registered"]["reform"], before["registered"]["reform"] - 1)
+        self.assertEqual(departed["votingBloc"], announced["votingBloc"])
+        self.assertNotIn(mp["uuid"], B.stale_entries(overlay, departed_mps))
+
     def test_the_job_never_writes_alignment_json(self):
         """End to end through fetch_mp_data.py, on a defection it cannot classify."""
         with tempfile.TemporaryDirectory() as tmp:

@@ -185,7 +185,8 @@ export function formatUpdated(iso) {
  */
 export function registrationNote(data, mp) {
   if (mp.defector) {
-    return `${mp.defector.note} — registered non-affiliated, counted with `
+    const registered = registeredLabel(data, mp.registeredPartyId);
+    return `${mp.defector.note} — registered ${registered}, counted with `
       + `${shortOf(data, mp.votingBlocPartyId)} in bloc arithmetic.`;
   }
   if (mp.unaligned && mp.leftFaction) {
@@ -233,7 +234,10 @@ export function registeredLabel(data, partyId) {
 export function votesWithLabel(data, mp) {
   if (mp.unaligned) return 'Nobody — no group, no whip';
   if (mp.votingBlocPartyId !== mp.registeredPartyId) {
-    return `${shortOf(data, mp.votingBlocPartyId)} (defected)`;
+    const status = mp.defector?.whileRegisteredWith === mp.registeredPartyId
+      ? 'announced alignment'
+      : 'defected';
+    return `${shortOf(data, mp.votingBlocPartyId)} (${status})`;
   }
   return 'Own group';
 }

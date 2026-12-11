@@ -95,7 +95,7 @@ one is part of the work that introduces it.
 | 3.5 | Every filter yields exactly the number of rows its own label promises — **now including the Coalition, Opposition and Unaligned segments** (§9) | `tier1/members.spec.js` |
 | 3.6 | Tapping an MP opens a popup containing an external `riigikogu.ee` profile link | `tier1/members.spec.js` |
 | 3.7 | Profile URLs, portraits and committee lists match `data/mps.json` — the portrait being the `photo` file, not the upstream `photoUrl` | `tier2/roster-data.spec.js` |
-| 3.8 | Defectors show the party they vote with plus their party history; unaligned MPs are labelled unaligned | `tier2/roster-data.spec.js` |
+| 3.8 | MPs assigned to another voting bloc show its party and their party history, including a documented announcement during a transition. Unaligned MPs are labelled unaligned | `tier2/roster-data.spec.js` |
 | 3.9 | **New.** Every row carries an avatar: the MP's portrait — `assets/mps/<uuid>.webp`, the file `mps.json` names in `photo` — and their initials on the party colour behind it, which is what shows for a member with no portrait. The rows on the first screen must reach the portrait, offline included (§4, §9) | `tier1/members.spec.js`, `tier2/roster-data.spec.js` |
 | 3.10 | **New.** Filtering is single-select: choosing one filter clears the others, and there is always exactly one active | `tier1/members.spec.js` |
 
@@ -947,7 +947,7 @@ every month until someone fixes it.
 
 | # | Must always be true | Enforced by |
 |---|---|---|
-| D7.1 | The overlay applies to registered non-affiliated MPs only. A stale entry moves no seat, in the app exactly as in `meta.json` | `unit/factions.test.mjs` |
+| D7.1 | The overlay applies to non-affiliated MPs and to announced switches while an MP is still registered with the original group recorded in the entry. A stale entry moves no seat, in the app exactly as in `meta.json` | `unit/factions.test.mjs` |
 | D7.2 | `--allow-stale-alignment` downgrades the stale-entry rules to warnings and **nothing else**; a malformed entry stays fatal, and `--allow-pending-alignment` does not cover it | `python/test_seating.py` |
 
 The fix is §10.12's bargain applied to the other curated file, in both halves.

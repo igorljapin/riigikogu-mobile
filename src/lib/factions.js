@@ -66,36 +66,28 @@ export function partyTextColor(parties, partyId) {
   return partyById(parties, partyId)?.textColor ?? '#FFFFFF';
 }
 
-/**
- * The overlay describes non-affiliated MPs and nobody else. An entry for an MP
- * the API now registers with a group is *stale* — they rejoined, the way a
- * minister resuming their mandate does — and the registry outranks it, exactly
- * as `build_meta()` in `scripts/build_data.py` reads it. Without this guard the
- * app and `meta.json` disagree for as long as the entry survives, and a stale
- * `votesWith` or `unaligned` would move a seat the Riigikogu itself has moved
- * back.
- */
-function overlayApplies(mp) {
-  return mp.registeredPartyId === INDEPENDENT_PARTY_ID;
-}
-
-/** True when this MP belongs to no parliamentary group. */
+/** True when a non-affiliated MP is listed as unaligned. */
 export function isUnaligned(mp, alignment) {
-  return overlayApplies(mp) && alignment.unaligned.includes(mp.uuid);
+  return mp.registeredPartyId === INDEPENDENT_PARTY_ID && alignment.unaligned.includes(mp.uuid);
 }
 
-/** The defector record for this MP, or null. */
+/**
+ * The voting alignment applies during the recorded transition and after the MP
+ * becomes non-affiliated. Any other registered group takes precedence.
+ */
 export function defectorRecord(mp, alignment) {
-  return overlayApplies(mp) ? alignment.defectors[mp.uuid] ?? null : null;
+  const record = alignment.defectors[mp.uuid];
+  if (!record) return null;
+  const registered = mp.registeredPartyId;
+  return registered === INDEPENDENT_PARTY_ID || registered === record.whileRegisteredWith
+    ? record
+    : null;
 }
 
 /**
  * The party whose bloc this MP's vote counts toward.
  *
- * Precedence is defector → unaligned → registered, and it matters: a defector is
- * registered non-affiliated, so checking `registeredPartyId` first would file
- * all eleven of them under `independent` and hand the blocs eleven fewer votes
- * than they have.
+ * An applicable defector record takes precedence over the registered group.
  *
  * @returns {string} a party id; `independent` for MPs in no bloc
  */
