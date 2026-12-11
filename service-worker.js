@@ -61,7 +61,8 @@
 // v11 delivers November committee/group-role updates and Andres Sutt's portrait.
 // v12 precaches the Polls interface on both surfaces.
 // v13 refreshes Polls typography and chart assets.
-const CACHE_NAME = 'riigikogu-mobile-v15';
+// v16 refreshes the December MP roster, seat assignment, and precached portrait.
+const CACHE_NAME = 'riigikogu-mobile-v16';
 const POLLS_CACHE = 'riigikogu-polls-data-v1';
 const POLLS_URL = new URL('./data/polls.json', self.location.href).href;
 
