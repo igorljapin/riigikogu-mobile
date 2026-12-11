@@ -61,7 +61,8 @@
 // v11 delivers November committee/group-role updates and Andres Sutt's portrait.
 // v12 precaches the Polls interface on both surfaces.
 // v13 refreshes Polls typography and chart assets.
-const CACHE_NAME = 'riigikogu-mobile-v15';
+// v16 refreshes the December MP roster, seat assignment, and precached portrait.
+const CACHE_NAME = 'riigikogu-mobile-v16';
 const POLLS_CACHE = 'riigikogu-polls-data-v1';
 const POLLS_URL = new URL('./data/polls.json', self.location.href).href;
 
@@ -273,8 +274,8 @@ const PRECACHE_ASSETS = [
   './assets/mps/d5f3dddb-d809-448a-a94f-adbf208e408a.webp',
   './assets/mps/d7d9e4d7-699e-4038-83c3-d13369f644c9.webp',
   './assets/mps/d8b9f165-31aa-46a4-8dbd-964cbe89cfb8.webp',
-  './assets/mps/db46f14c-3bdf-47a0-bed4-0172f7d942db.webp',
   './assets/mps/db532de2-5abd-4b6d-a82c-2d9a75fd9d18.webp',
+  './assets/mps/dea3f114-9d1a-4972-ae8a-76680d465968.webp',
   './assets/mps/ee639cdf-b86c-48b7-9b34-fbba9b83826d.webp',
   './assets/mps/f4e5d00e-19d1-428a-ba5e-5ce9ae4ef2c2.webp',
   './assets/mps/f6353ede-a0a5-4918-ab8b-790a1957c5cd.webp',
