@@ -1074,6 +1074,30 @@
     "active": true
   },
   {
+    "name": "Karmen Joller",
+    "uuid": "dea3f114-9d1a-4972-ae8a-76680d465968",
+    "photoUrl": "https://api.riigikogu.ee/api/files/bd60122c-0ebf-4a49-9fbe-851d5e4aed3a/download",
+    "photo": "assets/mps/dea3f114-9d1a-4972-ae8a-76680d465968.webp",
+    "profileUrl": "https://www.riigikogu.ee/en/parliament-of-estonia/members-of-the-riigikogu/dea3f114-9d1a-4972-ae8a-76680d465968/karmen-joller/",
+    "faction": "Estonian Reform Party Parliamentary Group",
+    "registeredPartyId": "reform",
+    "factionRole": null,
+    "committees": [
+      {
+        "name": "Finance Committee",
+        "role": "member",
+        "type": "ALALINE_KOMISJON"
+      }
+    ],
+    "boardRole": null,
+    "district": "Kesklinn, Lasnamäe and Pirita districts of Tallinn",
+    "email": "karmen.joller@riigikogu.ee",
+    "usaFriendship": false,
+    "leftFaction": null,
+    "leftFactionDate": null,
+    "active": true
+  },
+  {
     "name": "Kersti Sarapuu",
     "uuid": "caea357b-12c0-4069-b53e-89f69f517212",
     "photoUrl": "https://api.riigikogu.ee/api/files/e420483e-a353-4f00-a153-0056526212b4/download",
@@ -2228,30 +2252,6 @@
     "boardRole": null,
     "district": "Harjumaa and Raplamaa",
     "email": "timo.suslov@riigikogu.ee",
-    "usaFriendship": false,
-    "leftFaction": null,
-    "leftFactionDate": null,
-    "active": true
-  },
-  {
-    "name": "Toomas Järveoja",
-    "uuid": "db46f14c-3bdf-47a0-bed4-0172f7d942db",
-    "photoUrl": "https://api.riigikogu.ee/api/files/68c8591f-fc32-4888-be38-f68f79cb5926/download",
-    "photo": "assets/mps/db46f14c-3bdf-47a0-bed4-0172f7d942db.webp",
-    "profileUrl": "https://www.riigikogu.ee/en/parliament-of-estonia/members-of-the-riigikogu/db46f14c-3bdf-47a0-bed4-0172f7d942db/toomas-jarveoja/",
-    "faction": "Estonian Reform Party Parliamentary Group",
-    "registeredPartyId": "reform",
-    "factionRole": null,
-    "committees": [
-      {
-        "name": "Finance Committee",
-        "role": "member",
-        "type": "ALALINE_KOMISJON"
-      }
-    ],
-    "boardRole": null,
-    "district": "Jõgevamaa and Tartumaa",
-    "email": "toomas.jarveoja@riigikogu.ee",
     "usaFriendship": false,
     "leftFaction": null,
     "leftFactionDate": null,

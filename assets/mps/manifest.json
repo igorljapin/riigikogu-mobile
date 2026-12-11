@@ -1,6 +1,6 @@
 {
   "source": "https://api.riigikogu.ee/api/plenary-members?lang=EN",
-  "fetchedAt": "2026-12-02",
+  "fetchedAt": "2026-12-11",
   "edge": 270,
   "quality": 80,
   "portraits": [
@@ -741,20 +741,20 @@
       "sourceSha256": "61177ba3c87479292c8951e4411ef5e2d97481fd821d39a954c2474662fdb486"
     },
     {
-      "uuid": "db46f14c-3bdf-47a0-bed4-0172f7d942db",
-      "name": "Toomas Järveoja",
-      "file": "assets/mps/db46f14c-3bdf-47a0-bed4-0172f7d942db.webp",
-      "bytes": 7494,
-      "sourceUrl": "https://api.riigikogu.ee/api/files/68c8591f-fc32-4888-be38-f68f79cb5926/download",
-      "sourceSha256": "0d86223b472e8a0e22634b96b652217b70ab07eef23305bd13b7d8d13511fe61"
-    },
-    {
       "uuid": "db532de2-5abd-4b6d-a82c-2d9a75fd9d18",
       "name": "Kalle Grünthal",
       "file": "assets/mps/db532de2-5abd-4b6d-a82c-2d9a75fd9d18.webp",
       "bytes": 6000,
       "sourceUrl": "https://api.riigikogu.ee/api/files/a01c9015-deac-43c0-a6d8-49f470d29044/download",
       "sourceSha256": "93ec3c06f4d2d73cf47507dc9994db97e1f0e90bd7bada0b311684a90aecbdb9"
+    },
+    {
+      "uuid": "dea3f114-9d1a-4972-ae8a-76680d465968",
+      "name": "Karmen Joller",
+      "file": "assets/mps/dea3f114-9d1a-4972-ae8a-76680d465968.webp",
+      "bytes": 5298,
+      "sourceUrl": "https://api.riigikogu.ee/api/files/bd60122c-0ebf-4a49-9fbe-851d5e4aed3a/download",
+      "sourceSha256": "7a71aeda9ef534fafa7f3786dd9730e03fd15e94f6d9d74d615b96f10fc0ab6c"
     },
     {
       "uuid": "ee639cdf-b86c-48b7-9b34-fbba9b83826d",
